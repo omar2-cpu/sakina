@@ -39,6 +39,7 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "stopAdhan" -> { AdhanService.stop(ctx); result.success(true) }
+                "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a")
                 "canInstall" -> result.success(SelfUpdater.canInstall(ctx))
                 "openInstallPermission" -> { SelfUpdater.openInstallPermission(this); result.success(true) }
                 "installApk" -> {

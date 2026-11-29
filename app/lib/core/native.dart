@@ -19,6 +19,7 @@ class Native {
   static Future<void> previewAdhan(String sound) => _safe(() => _c.invokeMethod('previewAdhan', sound));
   static Future<void> stopAdhan() => _safe(() => _c.invokeMethod('stopAdhan'));
 
+  static Future<String> abi() async => await _safe(() => _c.invokeMethod<String>('abi')) ?? 'arm64-v8a';
   static Future<bool> canInstall() async => await _safe(() => _c.invokeMethod<bool>('canInstall')) ?? false;
   static Future<void> openInstallPermission() => _safe(() => _c.invokeMethod('openInstallPermission'));
   static Future<bool> installApk(String path) async => await _safe(() => _c.invokeMethod<bool>('installApk', path)) ?? false;

@@ -48,8 +48,14 @@ class Updater {
     await Store.set('lastUpdateCheck', DateTime.now().millisecondsSinceEpoch);
     if (!_newer(tag, await currentVersion())) return null;
     final assets = (j['assets'] as List).cast<Map<String, dynamic>>();
-    final apk = assets.firstWhere((a) => a['name'] == 'sakina.apk',
-        orElse: () => assets.firstWhere((a) => (a['name'] as String).endsWith('.apk'), orElse: () => {}));
+    // ملف لكل نوع معالج عشان الحجم يبقى أصغر: sakina.apk = arm64 (أغلب الموبايلات)
+    final abi = await Native.abi();
+    final wanted = abi.startsWith('armeabi') ? 'sakina-armeabi-v7a.apk' : (abi == 'x86_64' ? 'sakina-x86_64.apk' : 'sakina.apk');
+    Map<String, dynamic> find(bool Function(String) test) =>
+        assets.firstWhere((a) => test(a['name'] as String), orElse: () => <String, dynamic>{});
+    var apk = find((n) => n == wanted);
+    if (apk.isEmpty) apk = find((n) => n == 'sakina.apk');
+    if (apk.isEmpty) apk = find((n) => n.endsWith('.apk'));
     if (apk.isEmpty) return null;
     return UpdateInfo(tag.replaceFirst('v', ''), apk['browser_download_url'] as String, (j['body'] as String?) ?? '', (apk['size'] as num).toInt());
   }
