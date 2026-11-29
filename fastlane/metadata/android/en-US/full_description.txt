@@ -1,0 +1,24 @@
+Sakina is a calm, ad-free Islamic companion. No ads, no trackers, no accounts — all your data stays on your device.
+
+<b>Prayer</b>
+• Accurate prayer times calculated on-device (9 methods + Hanafi Asr), works offline
+• Full adhan in the background, even when the app is closed; separate Fajr adhan or your own audio file
+• Pre-prayer reminder, iqama alert, manual minute adjustments
+• Auto-silence your phone during prayer
+• Home-screen widget with the next prayer and a live countdown
+• Prayer log and missed-prayer (qada) counter, Ramadan timetable, Qibla compass
+
+<b>Quran</b>
+• Madinah Mushaf page layout (604 pages) in the official KFGQPC Hafs font, plus scroll mode
+• 18 reciters with the current verse highlighted; download surahs for offline listening
+• Memorization mode: repeat verses/ranges and hide verses to self-test
+• 7 tafsirs (Al-Muyassar & Al-Jalalayn built-in, 5 more online)
+• Colored bookmarks with notes, full-text search, Khatma planner with daily portion
+
+<b>Adhkar</b>
+• Complete Hisn al-Muslim (132 chapters) with daily counters, tasbih, your own adhkar
+• Reminders: morning/evening adhkar, Al-Kahf on Friday, night prayer, White Days, Islamic occasions
+
+<b>More</b>
+• Hijri calendar, 99 Names of Allah, An-Nawawi's Forty Hadith, Quranic duas
+• 8 themes (incl. AMOLED, Sepia, Material You, automatic Ramadan theme), 5 UI fonts, 4 Mushaf fonts, Arabic/English, backup & restore

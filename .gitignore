@@ -1,0 +1,22 @@
+# 🔐 مفتاح التوقيع وكلمات السر — ممنوع يترفعوا
+keys/
+*.jks
+*.keystore
+key.properties
+**/android/key.properties
+
+# ملفات البناء والـ APK (بتتنشر في Releases)
+*.apk
+*.aab
+build/
+.dart_tool/
+app/android/.gradle/
+app/android/local.properties
+app/android/app/.cxx/
+.idea/
+*.iml
+
+# أدوات خاصة بالجهاز
+tools/restore-phone-apps.ps1
+web-prototype/phone-qr.svg
+.claude/
