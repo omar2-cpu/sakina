@@ -26,8 +26,11 @@ class PrivacyScreen extends StatelessWidget {
       (Icons.do_not_disturb_on_outlined, _t('عدم الإزعاج (اختياري)', 'Do Not Disturb (optional)'),
           _t('بس لو فعّلت "الصامت وقت الصلاة".', 'Only if you enable "Silence during prayer".')),
       (Icons.wifi, _t('الإنترنت', 'Internet'),
-          _t('بس لتحميل التلاوات الصوتية والتفاسير الأونلاين لما تطلبها. المصحف والمواقيت والأذكار شغالين من غير نت.',
-              'Only to stream recitations and online tafsir when you ask. Quran, prayer times and adhkar work offline.')),
+          _t('بس لتحميل التلاوات الصوتية والتفاسير الأونلاين لما تطلبها، وللبحث عن تحديثات من GitHub مرة في اليوم (تقدر تقفلها). المصحف والمواقيت والأذكار شغالين من غير نت.',
+              'Only to stream recitations and online tafsir when you ask, and to check GitHub for updates once a day (can be turned off). Quran, prayer times and adhkar work offline.')),
+      (Icons.system_update, _t('تثبيت التحديثات', 'Install updates'),
+          _t('عشان سكينة يحدّث نفسه من GitHub. أندرويد بيرفض أي ملف مش متوقّع بنفس مفتاح سكينة، فمفيش أي ملف غريب يقدر يتسطّب.',
+              'So Sakina can update itself from GitHub. Android rejects any file not signed with the Sakina key.')),
     ];
     final never = [
       _t('جهات الاتصال', 'Contacts'), _t('الصور والملفات', 'Photos & files'), _t('الكاميرا', 'Camera'),

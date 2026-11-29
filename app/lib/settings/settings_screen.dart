@@ -14,6 +14,7 @@ import '../core/settings.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
+import '../core/updater.dart';
 import '../prayer/calc.dart';
 import '../prayer/scheduler.dart';
 import '../quran/audio.dart';
@@ -630,6 +631,28 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       Group([
         Tile(icon: Icons.upload_file, title: t('export'), subtitle: _ar('العلامات، الختمة، السجل، الأذكار، الإعدادات', 'Bookmarks, khatma, log, adhkar, settings'), onTap: _export),
         Tile(icon: Icons.download, title: t('import'), onTap: _import),
+      ]),
+      SectionTitle(_ar('التحديثات', 'Updates')),
+      Group([
+        FutureBuilder<String>(
+          future: Updater.currentVersion(),
+          builder: (_, v) => Tile(
+            icon: Icons.system_update,
+            title: _ar('البحث عن تحديث الآن', 'Check for updates now'),
+            subtitle: '${_ar('النسخة الحالية', 'Current version')}: ${v.data ?? '…'}',
+            onTap: () => Updater.manualCheck(context),
+          ),
+        ),
+        _switch('autoUpdate', _ar('تحديث تلقائي', 'Automatic updates'),
+            sub: _ar('يسأل GitHub مرة في اليوم عن نسخة جديدة وينزّلها', 'Checks GitHub daily and installs new versions'),
+            resched: false, icon: Icons.autorenew),
+        Tile(
+          icon: Icons.link,
+          title: _ar('رابط تحميل سكينة', 'Sakina download link'),
+          subtitle: Updater.directApk,
+          onTap: () => SharePlus.instance.share(ShareParams(
+              text: '${_ar('سكينة — صلاة وقرآن وأذكار بدون إعلانات 🌿', 'Sakina — prayer, Quran & adhkar, no ads 🌿')}\n${Updater.directApk}')),
+        ),
       ]),
       SectionTitle(t('about')),
       Group([

@@ -39,6 +39,12 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "stopAdhan" -> { AdhanService.stop(ctx); result.success(true) }
+                "canInstall" -> result.success(SelfUpdater.canInstall(ctx))
+                "openInstallPermission" -> { SelfUpdater.openInstallPermission(this); result.success(true) }
+                "installApk" -> {
+                    try { SelfUpdater.install(ctx, call.arguments as String); result.success(true) }
+                    catch (e: Exception) { result.error("install", e.message, null) }
+                }
                 "getLocation" -> NativeLocation.get(ctx) { loc ->
                     runOnUiThread {
                         if (loc == null) result.success(null)

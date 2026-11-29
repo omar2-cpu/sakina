@@ -46,6 +46,7 @@ class Settings extends ChangeNotifier {
     'readerMode': 'page', // page, scroll
     'tafsir': 'muyassar',
     'onboarded': false,
+    'autoUpdate': true,
   };
 
   static Future<Settings> load() async {

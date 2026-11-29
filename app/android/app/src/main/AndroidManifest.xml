@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+    <!-- تحديث التطبيق من جوه (من GitHub Releases) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
 
     <application
         android:label="سكينة"
@@ -46,6 +49,8 @@
             </intent-filter>
         </receiver>
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+
+        <receiver android:name=".UpdateReceiver" android:exported="false"/>
 
         <!-- Widget -->
         <receiver android:name=".PrayerWidget" android:exported="false" android:label="سكينة — الصلاة">

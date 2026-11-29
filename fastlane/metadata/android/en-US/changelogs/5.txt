@@ -1,0 +1,1 @@
+Automatic in-app updates from GitHub; stable direct download link.

@@ -5,7 +5,7 @@
 **صلاة وقرآن وأذكار — بدون إعلانات، بدون تتبّع، ويعمل بدون إنترنت.**
 **Prayer times, Quran & adhkar — no ads, no tracking, works offline.**
 
-[⬇️ تحميل آخر إصدار / Download latest APK](https://github.com/omar2-cpu/sakina/releases/latest) · [سياسة الخصوصية / Privacy](PRIVACY.md) · License: GPL-3.0
+[⬇️ تحميل مباشر / Direct download (APK)](https://github.com/omar2-cpu/sakina/releases/latest/download/sakina.apk) · [سياسة الخصوصية / Privacy](PRIVACY.md) · License: GPL-3.0
 
 <p align="center">
 <img src="fastlane/metadata/android/ar/images/phoneScreenshots/1_quran_index.png" width="200">

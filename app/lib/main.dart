@@ -7,6 +7,7 @@ import 'core/l10n.dart';
 import 'core/settings.dart';
 import 'core/store.dart';
 import 'core/theme.dart';
+import 'core/updater.dart';
 import 'more/more_screen.dart';
 import 'prayer/prayer_screen.dart';
 import 'prayer/scheduler.dart';
@@ -69,7 +70,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _waitForData();
-    if (settings['onboarded'] != true) WidgetsBinding.instance.addPostFrameCallback((_) => _onboard());
+    if (settings['onboarded'] != true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onboard());
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => Updater.autoCheck(context));
+    }
   }
 
   Future<void> _waitForData() async {
@@ -86,7 +91,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   /// كل ما المستخدم يرجع للتطبيق نجدد الجدولة (عشان الأيام الجاية تفضل متغطية)
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed) Scheduler.rescheduleAll();
+    if (s == AppLifecycleState.resumed) {
+      Scheduler.rescheduleAll();
+      Updater.autoCheck(context);
+    }
   }
 
   Future<void> _onboard() async {

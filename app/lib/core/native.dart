@@ -19,6 +19,10 @@ class Native {
   static Future<void> previewAdhan(String sound) => _safe(() => _c.invokeMethod('previewAdhan', sound));
   static Future<void> stopAdhan() => _safe(() => _c.invokeMethod('stopAdhan'));
 
+  static Future<bool> canInstall() async => await _safe(() => _c.invokeMethod<bool>('canInstall')) ?? false;
+  static Future<void> openInstallPermission() => _safe(() => _c.invokeMethod('openInstallPermission'));
+  static Future<bool> installApk(String path) async => await _safe(() => _c.invokeMethod<bool>('installApk', path)) ?? false;
+
   /// الموقع من خدمة أندرويد نفسها (بدون مكتبات جوجل)
   static Future<({double lat, double lng})?> getLocation() async {
     final m = await _safe(() => _c.invokeMapMethod<String, double>('getLocation'));
