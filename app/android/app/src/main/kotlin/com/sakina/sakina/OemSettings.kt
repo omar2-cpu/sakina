@@ -28,6 +28,21 @@ object OemSettings {
         ComponentName("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
     )
 
+    /**
+     * حالة أذونات شاومي الخاصة (مش موجودة في أندرويد العادي):
+     * 10020 = العرض على شاشة القفل، 10021 = فتح شاشات من الخلفية.
+     * بنقراها بالـ reflection؛ لو مش متاحة بنرجّع null (مش معروف).
+     */
+    fun miuiOps(ctx: android.content.Context): Map<String, Boolean?> {
+        fun check(op: Int): Boolean? = try {
+            val ops = ctx.getSystemService(android.app.AppOpsManager::class.java)
+            val m = android.app.AppOpsManager::class.java.getMethod("checkOpNoThrow",
+                Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
+            (m.invoke(ops, op, android.os.Process.myUid(), ctx.packageName) as Int) == android.app.AppOpsManager.MODE_ALLOWED
+        } catch (_: Throwable) { null }
+        return mapOf("lockScreen" to check(10020), "background" to check(10021))
+    }
+
     /** شاومي: صفحة "أذونات أخرى" (العرض على شاشة القفل + فتح النوافذ من الخلفية) */
     fun openMiuiOtherPermissions(a: Activity): Boolean {
         val intents = listOf(

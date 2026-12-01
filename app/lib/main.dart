@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'azkar/azkar_screen.dart';
 import 'core/hijri.dart';
 import 'core/l10n.dart';
+import 'core/permissions.dart';
 import 'core/settings.dart';
 import 'core/store.dart';
 import 'core/theme.dart';
@@ -79,6 +80,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _waitForData();
+    refreshPermMissing();
     if (settings['onboarded'] != true) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _onboard());
     } else {
@@ -102,15 +104,19 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) {
       Scheduler.rescheduleAll();
+      refreshPermMissing();
       Updater.autoCheck(context);
     }
   }
 
   Future<void> _onboard() async {
     await Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const Welcome()));
+    if (!mounted) return;
+    // الأذونات مطلوبة من أول تشغيل عشان الأذان يشتغل صح
+    await Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PermissionsScreen(onboarding: true)));
     settings.set('onboarded', true);
-    await Scheduler.requestPermissions();
     Scheduler.rescheduleAll();
+    refreshPermMissing();
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/hijri.dart';
 import '../core/l10n.dart';
+import '../core/permissions.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
 import '../more/prayer_log.dart';
@@ -98,6 +99,26 @@ class _PrayerScreenState extends State<PrayerScreen> {
           Text(greg, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
           Text(h.format(), style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
         ]),
+      ),
+      ValueListenableBuilder<int>(
+        valueListenable: permMissing,
+        builder: (context, miss, _) => miss == 0
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Card(
+                  color: cs.errorContainer,
+                  child: ListTile(
+                    leading: Icon(Icons.notifications_off_outlined, color: cs.onErrorContainer),
+                    title: Text(settings.isAr ? 'الأذان ممكن ما يوصلكش' : 'The adhan may not reach you',
+                        style: TextStyle(color: cs.onErrorContainer, fontWeight: FontWeight.w700)),
+                    subtitle: Text(settings.isAr ? 'فيه ${n(miss)} إذن مطلوب ناقص — اضغط للتفعيل' : '$miss required permission(s) missing — tap to fix',
+                        style: TextStyle(color: cs.onErrorContainer)),
+                    trailing: Icon(Icons.chevron_left, color: cs.onErrorContainer),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PermissionsScreen())).then((_) => refreshPermMissing()),
+                  ),
+                ),
+              ),
       ),
       if (events.isNotEmpty || white) ...[
         const SizedBox(height: 12),

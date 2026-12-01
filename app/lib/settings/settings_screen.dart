@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/l10n.dart';
 import '../core/native.dart';
+import '../core/permissions.dart';
 import '../core/settings.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
@@ -315,13 +316,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final pre = (settings['preReminder'] as num).toInt();
     final reciter = reciters.firstWhere((r) => r.id == settings['reciter'], orElse: () => reciters.first);
     final tf = tafsirs.firstWhere((x) => x.id == settings['tafsir'], orElse: () => tafsirs.first);
-    Widget perm(String title, bool ok, VoidCallback fix, IconData icon) => ListTile(
-          leading: Icon(icon, color: ok ? cs.primary : cs.error),
-          title: Text(title),
-          subtitle: Text(ok ? t('granted') : t('needed'), style: TextStyle(color: ok ? cs.primary : cs.error)),
-          trailing: ok ? null : const Icon(Icons.chevron_left),
-          onTap: ok ? null : fix,
-        );
 
     return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
       // ===== الموقع =====
@@ -450,13 +444,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           subtitle: _ar('يكشف أي حاجة ممكن تمنع الأذان، وفيه اختبار بعد دقيقة', 'Finds anything that could block the adhan, with a 1-minute test'),
           onTap: () => openAdhanCheck(context),
         ),
-        perm(_ar('الإشعارات', 'Notifications'), notif, () async {
-          await Scheduler.requestPermissions();
-          _checkPerms();
-        }, Icons.notifications_outlined),
-        perm(t('exactAlarm'), exact, Native.openExactSettings, Icons.alarm_on),
-        perm(t('battery'), !battery, Native.openBatterySettings, Icons.battery_saver_outlined),
-        if (settings['silentOn'] == true) perm(t('dnd'), dnd, Native.openDndSettings, Icons.do_not_disturb_alt),
+        ValueListenableBuilder<int>(
+          valueListenable: permMissing,
+          builder: (_, miss, _) => Tile(
+            icon: Icons.verified_user_outlined,
+            title: _ar('الأذونات المطلوبة', 'Required permissions'),
+            subtitle: miss == 0 ? _ar('كلها مفعّلة ✓', 'All enabled ✓') : _ar('ناقص ${n(miss)} — اضغط للتفعيل', '$miss missing — tap to fix'),
+            trailing: miss == 0 ? Icon(Icons.check_circle, color: cs.primary) : Icon(Icons.error_outline, color: cs.error),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PermissionsScreen())).then((_) => refreshPermMissing()),
+          ),
+        ),
       ]),
 
       // ===== التذكيرات =====

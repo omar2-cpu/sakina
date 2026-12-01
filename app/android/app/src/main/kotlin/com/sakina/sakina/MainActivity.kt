@@ -55,6 +55,36 @@ class MainActivity : AudioServiceActivity() {
                         "fullScreen" to (Build.VERSION.SDK_INT < 34 || getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()),
                     ))
                 }
+                "permState" -> {
+                    val pm = getSystemService(PowerManager::class.java)
+                    val nm = getSystemService(android.app.NotificationManager::class.java)
+                    val miui = OemSettings.miuiOps(ctx)
+                    result.success(mapOf(
+                        "manufacturer" to Build.MANUFACTURER.lowercase(),
+                        "sdk" to Build.VERSION.SDK_INT,
+                        "notifications" to nm.areNotificationsEnabled(),
+                        "exact" to Alarms.canExact(ctx),
+                        "battery" to pm.isIgnoringBatteryOptimizations(packageName),
+                        "fullScreen" to (Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()),
+                        "dnd" to Alarms.hasDndAccess(ctx),
+                        "install" to SelfUpdater.canInstall(ctx),
+                        "miuiLock" to miui["lockScreen"],
+                        "miuiBackground" to miui["background"],
+                    ))
+                }
+                "requestBattery" -> {
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {
+                        startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    }
+                    result.success(true)
+                }
+                "openNotificationSettings" -> {
+                    val i = if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                            else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    startActivity(i); result.success(true)
+                }
                 "openMiuiPermissions" -> result.success(OemSettings.openMiuiOtherPermissions(this))
                 "openAutostart" -> result.success(OemSettings.openAutostart(this))
                 "openAppDetails" -> {
