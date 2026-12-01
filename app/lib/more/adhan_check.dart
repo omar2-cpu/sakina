@@ -80,6 +80,8 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
         _t('الإعدادات ← التطبيقات ← إدارة التطبيقات ← سكينة', 'Settings → Apps → Manage apps → Sakina'),
         _t('فعّل «التشغيل التلقائي»', 'Enable “Autostart”'),
         _t('توفير البطارية ← «بلا قيود»', 'Battery saver → “No restrictions”'),
+        _t('أذونات أخرى ← «العرض على شاشة القفل» و«عرض النوافذ المنبثقة أثناء التشغيل في الخلفية» ← السماح (ده اللي بيخلّي شاشة الأذان تظهر والموبايل مقفول)',
+            'Other permissions → allow “Show on Lock screen” and “Display pop-up windows while running in the background”'),
         _t('في قائمة التطبيقات المفتوحة: اسحب سكينة لأسفل لقفله 🔒', 'In Recents, pull Sakina down to lock it'),
       ];
     }
@@ -224,6 +226,14 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                           ]),
                         ),
                       const SizedBox(height: 10),
+                      if (isXiaomi) ...[
+                        FilledButton.icon(
+                          onPressed: Native.openMiuiPermissions,
+                          icon: const Icon(Icons.lock_open),
+                          label: Text(_t('افتح «أذونات أخرى» (شاشة القفل)', 'Open “Other permissions” (lock screen)')),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       OutlinedButton.icon(
                         onPressed: Native.openAutostart,
                         icon: const Icon(Icons.open_in_new),

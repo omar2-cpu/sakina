@@ -16,6 +16,7 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import org.json.JSONObject
 import java.io.File
 
@@ -115,12 +116,26 @@ class AdhanService : Service() {
         }
         current = o
         isPlaying = true
+        wakeScreen()
         listenForKeys(audio)
         play(sound)
         // لو الشاشة شغالة والمستخدم بيستخدم الموبايل، أندرويد بيعرض إشعار منبثق بدل الشاشة الكاملة.
         // نحاول نفتح الشاشة كمان (بتنجح لما التطبيق مفتوح أو الصلاحية متاحة).
         try { startActivity(Intent(this, AdhanActivity::class.java).putExtra("payload", o.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         return START_NOT_STICKY
+    }
+
+    /** ننوّر الشاشة لحظة الأذان (لو كانت طافية) عشان شاشة الأذان تظهر فوق شاشة القفل */
+    @Suppress("DEPRECATION")
+    private fun wakeScreen() {
+        try {
+            val pm = getSystemService(PowerManager::class.java)
+            if (pm.isInteractive) return
+            pm.newWakeLock(
+                PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
+                "sakina:adhan"
+            ).acquire(15_000)
+        } catch (_: Exception) { }
     }
 
     /** زرار الصوت = إيقاف الأذان (زي المنبّه) */

@@ -28,6 +28,23 @@ object OemSettings {
         ComponentName("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
     )
 
+    /** شاومي: صفحة "أذونات أخرى" (العرض على شاشة القفل + فتح النوافذ من الخلفية) */
+    fun openMiuiOtherPermissions(a: Activity): Boolean {
+        val intents = listOf(
+            Intent("miui.intent.action.APP_PERM_EDITOR")
+                .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                .putExtra("extra_pkgname", a.packageName),
+            Intent("miui.intent.action.APP_PERM_EDITOR")
+                .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.AppPermissionsEditorActivity")
+                .putExtra("extra_pkgname", a.packageName),
+        )
+        for (i in intents) {
+            try { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true } catch (_: Exception) { }
+        }
+        a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.packageName}")))
+        return false
+    }
+
     fun openAutostart(a: Activity): Boolean {
         for (c in candidates) {
             try {

@@ -55,6 +55,7 @@ class MainActivity : AudioServiceActivity() {
                         "fullScreen" to (Build.VERSION.SDK_INT < 34 || getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()),
                     ))
                 }
+                "openMiuiPermissions" -> result.success(OemSettings.openMiuiOtherPermissions(this))
                 "openAutostart" -> result.success(OemSettings.openAutostart(this))
                 "openAppDetails" -> {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))

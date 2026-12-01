@@ -23,6 +23,7 @@ class Native {
   static Future<Map<String, dynamic>> adhanStatus() async =>
       Map<String, dynamic>.from(await _safe(() => _c.invokeMapMethod<String, dynamic>('adhanStatus')) ?? {});
   static Future<void> testAdhan(Map<String, Object?> o) => _safe(() => _c.invokeMethod('testAdhan', jsonEncode(o)));
+  static Future<void> openMiuiPermissions() => _safe(() => _c.invokeMethod('openMiuiPermissions'));
   static Future<void> openAutostart() => _safe(() => _c.invokeMethod('openAutostart'));
   static Future<void> openAppDetails() => _safe(() => _c.invokeMethod('openAppDetails'));
   static Future<void> openFullScreenSettings() => _safe(() => _c.invokeMethod('openFullScreenSettings'));
