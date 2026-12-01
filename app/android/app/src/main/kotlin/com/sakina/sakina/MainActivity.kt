@@ -19,7 +19,15 @@ class MainActivity : AudioServiceActivity() {
                 "scheduleAlarms" -> { Alarms.schedule(ctx, call.arguments as String); result.success(true) }
                 "setWidgetData" -> {
                     Alarms.prefs(ctx).edit().putString(Alarms.KEY_WIDGET, call.arguments as String).apply()
-                    Alarms.updateWidgets(ctx); result.success(true)
+                    try { Alarms.updateWidgets(ctx) } catch (e: Exception) { android.util.Log.e("Sakina", "updateWidgets", e) }
+                    result.success(true)
+                }
+                "setCountdownNotif" -> {
+                    try {
+                        Alarms.prefs(ctx).edit().putBoolean(NextPrayerNotif.KEY, call.arguments as Boolean).apply()
+                        NextPrayerNotif.update(ctx)
+                    } catch (e: Exception) { android.util.Log.e("Sakina", "setCountdownNotif", e) }
+                    result.success(true)
                 }
                 "canExact" -> result.success(Alarms.canExact(ctx))
                 "openExactSettings" -> {

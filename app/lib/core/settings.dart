@@ -47,6 +47,7 @@ class Settings extends ChangeNotifier {
     'tafsir': 'muyassar',
     'onboarded': false,
     'autoUpdate': true,
+    'countdownNotif': true,
   };
 
   static Future<Settings> load() async {

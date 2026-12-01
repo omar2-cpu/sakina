@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">سكينة</string>
     <string name="widget_name">سكينة — الصلاة</string>
+    <string name="widget_small">سكينة — الصلاة القادمة</string>
+    <string name="widget_large">سكينة — مواقيت اليوم</string>
     <string name="widget_desc">الصلاة القادمة ومواقيت اليوم</string>
 </resources>

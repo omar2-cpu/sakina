@@ -104,11 +104,7 @@ object Alarms {
     fun hasDndAccess(ctx: Context) =
         ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
 
-    fun updateWidgets(ctx: Context) {
-        val mgr = AppWidgetManager.getInstance(ctx)
-        val ids = mgr.getAppWidgetIds(ComponentName(ctx, PrayerWidget::class.java))
-        if (ids.isNotEmpty()) PrayerWidget.render(ctx, mgr, ids)
-    }
+    fun updateWidgets(ctx: Context) = PrayerViews.updateAll(ctx)
 }
 
 class AlarmReceiver : BroadcastReceiver() {

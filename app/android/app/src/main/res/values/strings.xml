@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">Sakina</string>
     <string name="widget_name">Sakina — Prayer</string>
+    <string name="widget_small">Sakina — Next prayer</string>
+    <string name="widget_large">Sakina — Prayer times</string>
     <string name="widget_desc">Next prayer and today’s times</string>
 </resources>

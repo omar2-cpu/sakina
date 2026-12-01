@@ -10,6 +10,7 @@ class Native {
       _safe(() => _c.invokeMethod('scheduleAlarms', jsonEncode(alarms)));
   static Future<void> setWidgetData(Map<String, Object?> data) =>
       _safe(() => _c.invokeMethod('setWidgetData', jsonEncode(data)));
+  static Future<void> setCountdownNotif(bool on) => _safe(() => _c.invokeMethod('setCountdownNotif', on));
   static Future<bool> canExact() async => await _safe(() => _c.invokeMethod<bool>('canExact')) ?? true;
   static Future<void> openExactSettings() => _safe(() => _c.invokeMethod('openExactSettings'));
   static Future<bool> hasDnd() async => await _safe(() => _c.invokeMethod<bool>('hasDnd')) ?? false;

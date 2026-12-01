@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n.dart';
@@ -5,9 +7,11 @@ import '../core/settings.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
+import '../prayer/scheduler.dart';
 
 /// سجل الصلوات + عدّاد القضاء. بدون نقاط ولا ضغط — مجرد متابعة شخصية.
 class PrayerLog {
+  static Timer? _sync;
   static String _key(DateTime d) => '${d.year}-${d.month}-${d.day}';
   static Map<String, dynamic> get _all => Store.get<Map<String, dynamic>>('prayerLog', {});
 
@@ -19,6 +23,9 @@ class PrayerLog {
     list.contains(p) ? list.remove(p) : list.add(p);
     all[_key(d)] = list;
     Store.set('prayerLog', all);
+    // علامة ✓ في الـ Widget الكبير تتحدّث (بعد ثانيتين عشان الضغطات المتتالية)
+    _sync?.cancel();
+    _sync = Timer(const Duration(seconds: 2), Scheduler.rescheduleAll);
   }
 
   static int countDay(DateTime d) => ((_all[_key(d)] as List?) ?? const []).length;

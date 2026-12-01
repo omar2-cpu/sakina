@@ -395,6 +395,17 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         Tile(icon: Icons.volume_up_outlined, title: t('adhanSound'), subtitle: _soundName(settings['adhanSound'] as String), onTap: () => _pickSound('adhanSound')),
         Tile(icon: Icons.wb_sunny_outlined, title: t('fajrSound'), subtitle: _soundName(settings['fajrSound'] as String), onTap: () => _pickSound('fajrSound')),
         _switch('respectSilent', t('respectSilent'), sub: t('respectSilentSub'), icon: Icons.do_not_disturb_on_outlined),
+        SwitchListTile(
+          secondary: Icon(Icons.timer_outlined, color: cs.primary),
+          title: Text(_ar('عدّاد الصلاة في شريط الإشعارات', 'Prayer countdown in notifications')),
+          subtitle: Text(_ar('إشعار ثابت بالصلاة القادمة والوقت المتبقي', 'A persistent notification with the next prayer and time left'),
+              style: const TextStyle(fontSize: 12.5)),
+          value: settings['countdownNotif'] == true,
+          onChanged: (v) {
+            _set('countdownNotif', v);
+            Native.setCountdownNotif(v);
+          },
+        ),
         Tile(
           icon: Icons.alarm,
           title: t('preReminder'),

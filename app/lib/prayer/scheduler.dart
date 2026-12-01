@@ -9,6 +9,7 @@ import '../core/l10n.dart';
 import '../core/native.dart';
 import '../core/settings.dart';
 import '../core/store.dart';
+import '../more/prayer_log.dart';
 import 'calc.dart';
 
 /// بيجدول كل حاجة لـ 7 أيام قدام: الأذان والصامت (native) + التذكيرات (إشعارات محلية) + الـ Widget.
@@ -77,17 +78,26 @@ class Scheduler {
           alarms.add({'id': base + 1, 'at': on.millisecondsSinceEpoch, 'kind': 'silent_on'});
           alarms.add({'id': base + 2, 'at': on.add(Duration(minutes: silentMin)).millisecondsSinceEpoch, 'kind': 'silent_off'});
         }
+        // تحديث الـ Widget والإشعار الثابت مع دخول كل وقت (حتى لو الأذان مقفول)
+        alarms.add({'id': 5000 + di * 10 + k, 'at': at.add(const Duration(seconds: 2)).millisecondsSinceEpoch, 'kind': 'refresh'});
       }
     }
     await Native.scheduleAlarms(alarms);
 
     // ===== 2) الـ Widget =====
+    await Native.setCountdownNotif(settings['countdownNotif'] == true);
+    final todayKey = DateFormat('yyyy-MM-dd').format(today);
     await Native.setWidgetData({
       'place': settings.placeName,
+      'lang': settings['lang'],
+      'hijri': hijriOf(today).format(),
+      'today': todayKey,
+      'done': [for (final k in prayerKeys) if (PrayerLog.isDone(today, k)) k],
       'items': [
         for (final dt in dayTimes)
           for (final key in prayerKeys)
             {
+              'k': key,
               'n': _name(key, dt[key]),
               'l': fmt(dt[key]),
               't': dt[key].millisecondsSinceEpoch,
@@ -97,7 +107,7 @@ class Scheduler {
     });
 
     // ===== 3) التذكيرات =====
-    await _fln.cancelAll();
+    await _fln.cancelAllPendingNotifications(); // المجدولة بس — مش الإشعار الثابت ولا إشعار الأذان
     var id = 1;
     Future<void> add(DateTime at, String title, String body, {String channel = 'reminders'}) async {
       if (at.isBefore(now)) return;

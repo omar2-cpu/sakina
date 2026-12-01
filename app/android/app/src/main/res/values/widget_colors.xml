@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#F7FFFFFF</color>
+    <color name="w_inner">#F3F7F5</color>
+    <color name="w_text">#1B211E</color>
+    <color name="w_sub">#6E7773</color>
+    <color name="w_accent">#15804C</color>
+    <color name="w_now">#DDF2E5</color>
+</resources>
