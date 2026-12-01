@@ -212,7 +212,7 @@ class _MemorizeSheetState extends State<MemorizeSheet> {
           label: Text(settings.isAr ? 'ابدأ التحفيظ' : 'Start'),
         ),
         const SizedBox(height: 6),
-        Text(settings.isAr ? 'نصيحة: اختر "الحصري (المعلّم)" من الإعدادات للتحفيظ، واستخدم زر 👁 لإخفاء الآيات والتسميع.' : 'Tip: use the "Teacher mode" reciter and the 👁 button to hide verses.',
+        Text(settings.isAr ? 'نصيحة: اختر «الحصري (المعلّم)» من الإعدادات للتحفيظ، واستخدم زر الإخفاء أعلى الشاشة للتسميع.' : 'Tip: use the "Teacher mode" reciter and the 👁 button to hide verses.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: context.cs.onSurfaceVariant)),
       ]),
     );

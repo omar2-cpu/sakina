@@ -82,6 +82,12 @@ class Settings extends ChangeNotifier {
   }
 
   bool get isAr => this['lang'] == 'ar';
+  /// اسم المكان للعرض ('@me' = الموقع الحالي، بيتكتب باللغة المختارة)
+  String get placeName {
+    final p = (this['place'] as String?) ?? '';
+    if (p == '@me' || p == 'موقعي الحالي' || p == 'My location') return isAr ? 'موقعي الحالي' : 'My location';
+    return p;
+  }
   double get lat => (this['lat'] as num).toDouble();
   double get lng => (this['lng'] as num).toDouble();
 }

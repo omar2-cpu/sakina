@@ -67,7 +67,7 @@ class Scheduler {
           alarms.add({
             'id': base, 'at': at.millisecondsSinceEpoch, 'kind': 'adhan',
             'title': settings.isAr ? 'حان الآن موعد صلاة ${_name(key, at)}' : "It's time for ${_name(key, at)}",
-            'body': '${settings['place']} — ${fmt(at)}',
+            'body': '${settings.placeName} — ${fmt(at)}',
             'sound': key == 'fajr' ? settings['fajrSound'] : settings['adhanSound'],
             'respectSilent': settings['respectSilent'] == true,
           });
@@ -83,7 +83,7 @@ class Scheduler {
 
     // ===== 2) الـ Widget =====
     await Native.setWidgetData({
-      'place': settings['place'],
+      'place': settings.placeName,
       'items': [
         for (final dt in dayTimes)
           for (final key in prayerKeys)
@@ -128,7 +128,7 @@ class Scheduler {
         final name = _name(key, dt[key]);
         if (pre > 0) {
           await add(dt[key].subtract(Duration(minutes: pre)), ar ? 'باقي ${n(pre)} دقيقة على صلاة $name' : '$pre min until $name',
-              ar ? 'استعد للصلاة 🤍' : 'Get ready for prayer', channel: 'prayer');
+              ar ? 'استعدّ للصلاة' : 'Get ready for prayer', channel: 'prayer');
         }
         if (iqamaOn) {
           final m = ((iqama[key] ?? 15) as num).toInt();
@@ -139,8 +139,8 @@ class Scheduler {
       final day = dt.date;
       final mAz = (settings['morningAzkar'] as num).toInt();
       final eAz = (settings['eveningAzkar'] as num).toInt();
-      if (mAz >= 0) await add(at(day, mAz), t('morningAzkar'), ar ? 'أصبحنا وأصبح الملك لله ☀️' : 'Start your day with remembrance ☀️');
-      if (eAz >= 0) await add(at(day, eAz), t('eveningAzkar'), ar ? 'أمسينا وأمسى الملك لله 🌙' : 'End your day with remembrance 🌙');
+      if (mAz >= 0) await add(at(day, mAz), t('morningAzkar'), ar ? 'أصبحنا وأصبح الملك لله' : 'Start your day with remembrance ☀️');
+      if (eAz >= 0) await add(at(day, eAz), t('eveningAzkar'), ar ? 'أمسينا وأمسى الملك لله' : 'End your day with remembrance 🌙');
 
       if (settings['kahf'] == true && day.weekday == DateTime.friday) {
         await add(at(day, 9 * 60), t('kahf'),
@@ -166,7 +166,7 @@ class Scheduler {
       final kh = Store.get<Map<String, dynamic>?>('khatma', null);
       final khT = (settings['khatmaReminder'] as num).toInt();
       if (kh != null && khT >= 0) {
-        await add(at(day, khT), t('khatma'), ar ? 'لا تنسَ وردك اليومي من القرآن 📖' : "Don't forget today's Quran portion 📖");
+        await add(at(day, khT), t('khatma'), ar ? 'لا تنسَ وردك اليومي من القرآن' : "Don't forget today's Quran portion 📖");
       }
     }
   }

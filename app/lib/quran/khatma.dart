@@ -149,7 +149,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
           Padding(
             padding: const EdgeInsets.all(8),
             child: Text(
-                settings.isAr ? 'التقدم بيتسجل لوحده من الصفحات اللي بتفتحها في وضع الصفحات.' : 'Progress is tracked automatically from pages you open.',
+                settings.isAr ? 'يُسجَّل تقدّمك تلقائيًا من الصفحات التي تفتحها في وضع الصفحات.' : 'Progress is tracked automatically from pages you open.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5)),
           ),

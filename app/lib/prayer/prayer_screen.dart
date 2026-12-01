@@ -11,6 +11,8 @@ import '../more/prayer_log.dart';
 import '../more/qibla.dart';
 import 'calc.dart';
 import 'scheduler.dart';
+import 'sun_arc.dart';
+import 'dart:math' as math;
 
 class PrayerScreen extends StatefulWidget {
   final VoidCallback onOpenSettings;
@@ -61,44 +63,66 @@ class _PrayerScreenState extends State<PrayerScreen> {
         : '${now.day}/${now.month}/${now.year}';
 
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-      // ===== البطاقة الرئيسية =====
-      Container(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [cs.primary, Color.lerp(cs.primary, Colors.black, 0.35)!],
+      // ===== البطاقة الرئيسية: قوس الشمس + الصلاة الجاية =====
+      ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [context.brand.heroTop, context.brand.heroBottom],
+            ),
           ),
-        ),
-        child: Column(children: [
-          InkWell(
-            onTap: widget.onOpenSettings,
-            borderRadius: BorderRadius.circular(99),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.place_outlined, size: 16, color: Colors.white),
-                const SizedBox(width: 4),
-                Text(settings['place'] as String, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          child: CustomPaint(
+            painter: _StarPattern(Colors.white.withValues(alpha: 0.07)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Sp.l, Sp.m, Sp.l, Sp.l),
+              child: Column(children: [
+                Row(children: [
+                  InkWell(
+                    onTap: widget.onOpenSettings,
+                    borderRadius: BorderRadius.circular(99),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.place_outlined, size: 15, color: Colors.white),
+                        const SizedBox(width: 4),
+                        Text(settings.placeName, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                      ]),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(h.format(), style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
+                ]),
+                const SizedBox(height: Sp.s),
+                SunArc(
+                  day: st.today,
+                  now: now,
+                  current: st.current,
+                  line: Colors.white,
+                  dot: Colors.white,
+                  sun: context.gold == const Color(0xFFE2A82E) ? const Color(0xFFF5C037) : context.gold,
+                  label: Colors.white,
+                ),
+                const SizedBox(height: Sp.xs),
+                Text(t('next'), style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
+                Text(_name(st.next, st.nextAt),
+                    style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.25)),
+                const SizedBox(height: 2),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text('${two(hh)}:${two(mm)}:${two(ss)}',
+                      style: const TextStyle(fontFamily: 'Readex', color: Color(0xFFFFE08A), fontSize: 36, fontWeight: FontWeight.w600,
+                          fontFeatures: [FontFeature.tabularFigures()])),
+                ),
+                const SizedBox(height: Sp.xs),
+                Text(greg, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12.5)),
               ]),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(t('next'), style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
-          Text(_name(st.next, st.nextAt),
-              style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w700, height: 1.3)),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text('${two(hh)}:${two(mm)}:${two(ss)}',
-                style: TextStyle(color: context.gold, fontSize: 40, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
-          ),
-          const SizedBox(height: 6),
-          Text(greg, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
-          Text(h.format(), style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
-        ]),
+        ),
       ),
       ValueListenableBuilder<int>(
         valueListenable: permMissing,
@@ -110,9 +134,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   color: cs.errorContainer,
                   child: ListTile(
                     leading: Icon(Icons.notifications_off_outlined, color: cs.onErrorContainer),
-                    title: Text(settings.isAr ? 'الأذان ممكن ما يوصلكش' : 'The adhan may not reach you',
+                    title: Text(settings.isAr ? 'قد لا يصلك الأذان' : 'The adhan may not reach you',
                         style: TextStyle(color: cs.onErrorContainer, fontWeight: FontWeight.w700)),
-                    subtitle: Text(settings.isAr ? 'فيه ${n(miss)} إذن مطلوب ناقص — اضغط للتفعيل' : '$miss required permission(s) missing — tap to fix',
+                    subtitle: Text(settings.isAr ? '${n(miss)} من الأذونات المطلوبة غير مفعّلة — اضغط للتفعيل' : '$miss required permission(s) missing — tap to fix',
                         style: TextStyle(color: cs.onErrorContainer)),
                     trailing: Icon(Icons.chevron_left, color: cs.onErrorContainer),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PermissionsScreen())).then((_) => refreshPermMissing()),
@@ -218,3 +242,33 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
 const _weekdayAr = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
 const _monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+/// نقشة نجوم ثمانية خفيفة (نفس نقشة الأيقونة)
+class _StarPattern extends CustomPainter {
+  final Color color;
+  _StarPattern(this.color);
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final step = s.width / 3;
+    for (var i = -1; i < 5; i++) {
+      for (var j = -1; j < (s.height / (step * 0.9)).ceil() + 1; j++) {
+        final cx = i * step + (j.isOdd ? step / 2 : 0), cy = j * step * 0.9, r = step * 0.42;
+        final path = Path();
+        for (var k = 0; k < 16; k++) {
+          final a = math.pi / 8 * k + math.pi / 8;
+          final rr = k.isEven ? r : r * 0.72;
+          final o = Offset(cx + rr * math.cos(a), cy + rr * math.sin(a));
+          k == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+        }
+        c.drawPath(path..close(), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarPattern o) => o.color != color;
+}

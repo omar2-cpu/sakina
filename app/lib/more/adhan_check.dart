@@ -80,9 +80,9 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
         _t('الإعدادات ← التطبيقات ← إدارة التطبيقات ← سكينة', 'Settings → Apps → Manage apps → Sakina'),
         _t('فعّل «التشغيل التلقائي»', 'Enable “Autostart”'),
         _t('توفير البطارية ← «بلا قيود»', 'Battery saver → “No restrictions”'),
-        _t('أذونات أخرى ← «العرض على شاشة القفل» و«عرض النوافذ المنبثقة أثناء التشغيل في الخلفية» ← السماح (ده اللي بيخلّي شاشة الأذان تظهر والموبايل مقفول)',
+        _t('أذونات أخرى ← «العرض على شاشة القفل» و«عرض النوافذ المنبثقة أثناء التشغيل في الخلفية» ← السماح (لتظهر شاشة الأذان والهاتف مقفل)',
             'Other permissions → allow “Show on Lock screen” and “Display pop-up windows while running in the background”'),
-        _t('في قائمة التطبيقات المفتوحة: اسحب سكينة لأسفل لقفله 🔒', 'In Recents, pull Sakina down to lock it'),
+        _t('في قائمة التطبيقات المفتوحة: اسحب سكينة لأسفل لتثبيته', 'In Recents, pull Sakina down to lock it'),
       ];
     }
     if (maker == 'samsung') {
@@ -114,14 +114,14 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
         _t('افتح «Phone Master» ← إدارة التشغيل التلقائي ← فعّل سكينة', 'Phone Master → Auto-start management → enable Sakina'),
       ];
     }
-    return [_t('تأكد إن سكينة مش مقيّد في إعدادات البطارية', 'Make sure Sakina is not restricted in battery settings')];
+    return [_t('تأكد من أن سكينة غير مقيّد في إعدادات البطارية', 'Make sure Sakina is not restricted in battery settings')];
   }
 
   Future<void> _test() async {
     final sound = settings['adhanSound'] as String;
     await Native.testAdhan({
       'title': _t('اختبار الأذان', 'Adhan test'),
-      'body': _t('لو سمعت الأذان دلوقتي، يبقى كل حاجة تمام ✓', 'If you hear this, everything works ✓'),
+      'body': _t('إن سمعت الأذان الآن فكل شيء يعمل كما يجب', 'If you hear this, everything works ✓'),
       'sound': sound,
       'respectSilent': settings['respectSilent'] == true,
       'delay': 60000,
@@ -143,21 +143,21 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
     final cs = context.cs;
     final full = st['fullScreen'] != false;
     final checks = [
-      _Check(_t('الإشعارات', 'Notifications'), notif, _t('مسموحة', 'Allowed'), _t('مقفولة — الأذان مش هيظهر', 'Blocked — adhan won’t show'),
+      _Check(_t('الإشعارات', 'Notifications'), notif, _t('مسموحة', 'Allowed'), _t('متوقفة، ولن يظهر الأذان', 'Blocked — adhan won’t show'),
           () async {
         await Scheduler.requestPermissions();
         if (!await Permission.notification.isGranted) await Native.openAppDetails();
         _load();
       }),
-      _Check(_t('المنبّهات الدقيقة', 'Exact alarms'), exact, _t('الأذان هيشتغل في الدقيقة بالظبط', 'Adhan plays on the exact minute'),
-          _t('ممكن الأذان يتأخر دقايق', 'Adhan may be late by minutes'), Native.openExactSettings),
+      _Check(_t('المنبّهات الدقيقة', 'Exact alarms'), exact, _t('سيُرفع الأذان في وقته بالدقيقة', 'Adhan plays on the exact minute'),
+          _t('قد يتأخر الأذان بضع دقائق', 'Adhan may be late by minutes'), Native.openExactSettings),
       _Check(_t('توفير البطارية', 'Battery optimization'), !battery, _t('سكينة مستثنى', 'Sakina is exempt'),
           _t('النظام ممكن يوقف الأذان', 'The system may block the adhan'), Native.openBatterySettings),
       _Check(_t('شاشة الأذان', 'Adhan screen'), full, _t('هتظهر وقت الأذان حتى والموبايل مقفول', 'Shows over the lock screen'),
-          _t('هيظهر إشعار بس من غير شاشة', 'Only a notification will show'), Native.openFullScreenSettings),
+          _t('سيظهر إشعار فقط دون شاشة الأذان', 'Only a notification will show'), Native.openFullScreenSettings),
       if (settings['silentOn'] == true)
-        _Check(_t('عدم الإزعاج', 'Do Not Disturb access'), dnd, _t('الصامت التلقائي هيشتغل', 'Auto-silence will work'),
-            _t('الصامت التلقائي مش هيشتغل', 'Auto-silence won’t work'), Native.openDndSettings),
+        _Check(_t('عدم الإزعاج', 'Do Not Disturb access'), dnd, _t('سيعمل الوضع الصامت تلقائيًا', 'Auto-silence will work'),
+            _t('لن يعمل الوضع الصامت التلقائي', 'Auto-silence won’t work'), Native.openDndSettings),
     ];
     final allOk = checks.every((c) => c.ok);
     final nextAt = (st['nextAt'] as num?)?.toInt() ?? 0;
@@ -180,11 +180,11 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(allOk ? _t('الأذان جاهز', 'Adhan is ready') : _t('فيه حاجات محتاجة تتظبط', 'Some settings need attention'),
+                          Text(allOk ? _t('الأذان جاهز', 'Adhan is ready') : _t('بعض الإعدادات تحتاج إلى ضبط', 'Some settings need attention'),
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                           if (nextAt > 0)
                             Text(
-                              '${_t('الأذان الجاي', 'Next adhan')}: ${st['nextTitle'] ?? ''} — ${Scheduler.fmt(DateTime.fromMillisecondsSinceEpoch(nextAt))}',
+                              '${_t('الأذان القادم', 'Next adhan')}: ${st['nextTitle'] ?? ''} — ${Scheduler.fmt(DateTime.fromMillisecondsSinceEpoch(nextAt))}',
                               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
                             ),
                           Text('${_t('متسجّل', 'Scheduled')}: ${n(st['count'] ?? 0)} ${_t('أذان للأيام الجاية', 'adhans ahead')}',
@@ -201,7 +201,7 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                       leading: Icon(c.ok ? Icons.check_circle : Icons.error_outline, color: c.ok ? cs.primary : cs.error),
                       title: Text(c.title),
                       subtitle: Text(c.ok ? c.okText : c.badText, style: const TextStyle(fontSize: 12.5)),
-                      trailing: c.ok ? null : FilledButton.tonal(onPressed: c.fix, child: Text(_t('ظبّطها', 'Fix'))),
+                      trailing: c.ok ? null : FilledButton.tonal(onPressed: c.fix, child: Text(_t('اضبط', 'Fix'))),
                     ),
                 ]),
                 SectionTitle(_t('إعدادات خاصة بموبايلك', 'Settings for your phone')),
@@ -248,7 +248,7 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                     padding: const EdgeInsets.all(16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(
-                        _t('هنجدول أذان بعد دقيقة. اقفل سكينة واقفل الشاشة، ولو الأذان اشتغل يبقى هيشتغل في كل الصلوات.',
+                        _t('سنضبط أذانًا تجريبيًا بعد دقيقة. أغلق سكينة واقفل الشاشة، فإن رُفع الأذان فسيُرفع في كل الصلوات.',
                             'We schedule an adhan in one minute. Close Sakina and lock the screen — if it plays, prayers will too.'),
                         style: TextStyle(color: cs.onSurfaceVariant, height: 1.6),
                       ),
@@ -258,7 +258,7 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                           Text(n('0:${left.toString().padLeft(2, '0')}'),
                               textDirection: TextDirection.ltr,
                               style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: cs.primary)),
-                          Text(_t('اقفل التطبيق والشاشة دلوقتي', 'Close the app and lock the screen now'), style: TextStyle(color: cs.onSurfaceVariant)),
+                          Text(_t('أغلق التطبيق واقفل الشاشة الآن', 'Close the app and lock the screen now'), style: TextStyle(color: cs.onSurfaceVariant)),
                         ])
                       else
                         FilledButton.icon(
@@ -269,7 +269,7 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                       if (settings['respectSilent'] == true)
                         Padding(
                           padding: const EdgeInsets.only(top: 10),
-                          child: Text(_t('ملاحظة: لو الموبايل على الصامت هيظهر إشعار بس من غير صوت (حسب إعداداتك).',
+                          child: Text(_t('ملاحظة: إذا كان الهاتف على الوضع الصامت فسيظهر إشعار دون صوت (حسب إعداداتك).',
                               'Note: in silent mode you’ll get a notification without sound (per your settings).'),
                               style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                         ),
@@ -277,7 +277,7 @@ class _AdhanCheckScreenState extends State<AdhanCheckScreen> with WidgetsBinding
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(_t('وقت الأذان تقدر توقفه بزرار «إيقاف» أو بأي زرار صوت.', 'Stop the adhan with the Stop button or any volume key.'),
+                Text(_t('يمكنك إيقاف الأذان بزر «إيقاف» أو بأي زر من أزرار الصوت.', 'Stop the adhan with the Stop button or any volume key.'),
                     textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5)),
               ]),
             ),

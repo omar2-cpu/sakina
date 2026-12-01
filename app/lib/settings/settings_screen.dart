@@ -174,11 +174,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       if (mounted) toast(context, _ar('جاري تحديد موقعك…', 'Locating…'));
       final pos = await Native.getLocation();
       if (pos == null) throw 'no-fix';
-      settings.setAll({'lat': pos.lat, 'lng': pos.lng, 'place': _ar('موقعي الحالي', 'My location')});
+      settings.setAll({'lat': pos.lat, 'lng': pos.lng, 'place': '@me'});
       _resched();
       if (mounted) {
         setState(() {});
-        toast(context, _ar('تم تحديث الموقع ✓', 'Location updated ✓'));
+        toast(context, _ar('تم تحديث الموقع', 'Location updated ✓'));
       }
     } catch (_) {
       if (mounted) toast(context, _ar('تعذّر تحديد الموقع — اختر مدينة من القائمة', 'Could not get location — pick a city'));
@@ -223,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Future<void> _manual() async {
     final lat = TextEditingController(text: settings.lat.toStringAsFixed(4));
     final lng = TextEditingController(text: settings.lng.toStringAsFixed(4));
-    final name = TextEditingController(text: settings['place'] as String);
+    final name = TextEditingController(text: settings.placeName);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -302,7 +302,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       settings.reload();
       Bookmarks.changes.value++;
       _resched();
-      if (mounted) toast(context, _ar('تم استرجاع بياناتك ✓', 'Backup restored ✓'));
+      if (mounted) toast(context, _ar('تمت استعادة بياناتك', 'Backup restored ✓'));
     } catch (_) {
       if (mounted) toast(context, _ar('الملف غير صالح', 'Invalid file'));
     }
@@ -323,7 +323,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       Group([
         ListTile(
           leading: Icon(Icons.place_outlined, color: cs.primary),
-          title: Text(settings['place'] as String),
+          title: Text(settings.placeName),
           subtitle: Text(n('${settings.lat.toStringAsFixed(3)}, ${settings.lng.toStringAsFixed(3)}')),
         ),
         Padding(
@@ -417,7 +417,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           value: settings['silentOn'] == true,
           onChanged: (v) async {
             if (v && !dnd) {
-              toast(context, _ar('فعّل صلاحية "عدم الإزعاج" لسكينة ثم ارجع', 'Allow Do Not Disturb access, then come back'));
+              toast(context, _ar('فعّل إذن «عدم الإزعاج» لسكينة ثم عُد إلى التطبيق', 'Allow Do Not Disturb access, then come back'));
               await Native.openDndSettings();
             }
             _set('silentOn', v, resched: true);
@@ -441,7 +441,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         Tile(
           icon: Icons.health_and_safety_outlined,
           title: _ar('فحص الأذان واختباره', 'Check & test the adhan'),
-          subtitle: _ar('يكشف أي حاجة ممكن تمنع الأذان، وفيه اختبار بعد دقيقة', 'Finds anything that could block the adhan, with a 1-minute test'),
+          subtitle: _ar('يكشف ما قد يمنع الأذان، مع اختبار حقيقي بعد دقيقة', 'Finds anything that could block the adhan, with a 1-minute test'),
           onTap: () => openAdhanCheck(context),
         ),
         ValueListenableBuilder<int>(
@@ -449,7 +449,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           builder: (_, miss, _) => Tile(
             icon: Icons.verified_user_outlined,
             title: _ar('الأذونات المطلوبة', 'Required permissions'),
-            subtitle: miss == 0 ? _ar('كلها مفعّلة ✓', 'All enabled ✓') : _ar('ناقص ${n(miss)} — اضغط للتفعيل', '$miss missing — tap to fix'),
+            subtitle: miss == 0 ? _ar('جميعها مفعّلة', 'All enabled ✓') : _ar('${n(miss)} غير مفعّلة — اضغط للتفعيل', '$miss missing — tap to fix'),
             trailing: miss == 0 ? Icon(Icons.check_circle, color: cs.primary) : Icon(Icons.error_outline, color: cs.error),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PermissionsScreen())).then((_) => refreshPermMissing()),
           ),
@@ -655,7 +655,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           title: _ar('رابط تحميل سكينة', 'Sakina download link'),
           subtitle: Updater.directApk,
           onTap: () => SharePlus.instance.share(ShareParams(
-              text: '${_ar('سكينة — صلاة وقرآن وأذكار بدون إعلانات 🌿', 'Sakina — prayer, Quran & adhkar, no ads 🌿')}\n${Updater.directApk}')),
+              text: '${_ar('سكينة — صلاة وقرآن وأذكار بدون إعلانات', 'Sakina — prayer, Quran & adhkar, no ads 🌿')}\n${Updater.directApk}')),
         ),
       ]),
       SectionTitle(t('about')),

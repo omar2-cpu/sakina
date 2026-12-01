@@ -53,7 +53,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   !hasCompass
                       ? (settings.isAr ? 'البوصلة غير متاحة — اتجه بزاوية القبلة من الشمال باتجاه عقارب الساعة' : 'Compass unavailable — face this angle clockwise from North')
                       : aligned
-                          ? (settings.isAr ? '✓ أنت متجه نحو القبلة' : '✓ You are facing the Qibla')
+                          ? (settings.isAr ? 'أنت متجه نحو القبلة' : '✓ You are facing the Qibla')
                           : (settings.isAr ? 'لفّ الموبايل حتى يشير السهم الذهبي لأعلى' : 'Turn until the golden arrow points up'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: aligned ? cs.primary : cs.onSurfaceVariant, fontWeight: aligned ? FontWeight.w700 : null),

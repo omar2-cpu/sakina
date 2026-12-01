@@ -12,7 +12,10 @@ class AppTheme {
 }
 
 const themes = [
-  AppTheme('green', 'الأخضر الهادئ', 'Calm green', Color(0xFF1F4D3F),
+  // ألوان هوية سكينة (من الأيقونة)
+  AppTheme('green', 'أخضر سكينة', 'Sakina green', Color(0xFF15804C),
+      lightSurface: Color(0xFFF5F8F6), darkSurface: Color(0xFF0D1712), gold: Color(0xFFE2A82E)),
+  AppTheme('forest', 'الأخضر الغامق', 'Forest green', Color(0xFF1F4D3F),
       lightSurface: Color(0xFFF6F1E7), darkSurface: Color(0xFF111715)),
   AppTheme('amoled', 'ليلي أسود (AMOLED)', 'AMOLED black', Color(0xFF6FBF9F),
       darkSurface: Color(0xFF000000), force: Brightness.dark, gold: Color(0xFFD8B26A)),
@@ -51,7 +54,7 @@ const uiFonts = [
 ];
 
 const accentChoices = [
-  null, 0xFF1F4D3F, 0xFF2C5D8A, 0xFF7A5C3A, 0xFF5B3F8C, 0xFFB03A48, 0xFF0F7C80, 0xFFB8893B, 0xFF37474F,
+  null, 0xFF15804C, 0xFF1F4D3F, 0xFF2C5D8A, 0xFF7A5C3A, 0xFF5B3F8C, 0xFFB03A48, 0xFF0F7C80, 0xFFB8893B, 0xFF37474F,
 ];
 
 /// يبني ThemeData من الإعدادات الحالية (وألوان النظام لو Material You)
@@ -84,7 +87,8 @@ ThemeData buildTheme(Brightness b, {ColorScheme? dynamicScheme, bool ramadan = f
     brightness: b,
     fontFamily: font,
     scaffoldBackgroundColor: cs.surface,
-    extensions: [Gold(th.gold)],
+    extensions: [Gold(th.gold), Brand.of(cs, b, th.id)],
+    textTheme: _typeScale(b == Brightness.light ? Colors.black : Colors.white),
     cardTheme: CardThemeData(
       elevation: 0,
       color: Color.alphaBlend(cs.primary.withValues(alpha: b == Brightness.light ? 0.035 : 0.07), cs.surface),
@@ -103,6 +107,46 @@ ThemeData buildTheme(Brightness b, {ColorScheme? dynamicScheme, bool ramadan = f
   );
 }
 
+/// مقاسات الخطوط الموحّدة في التطبيق كله
+TextTheme _typeScale(Color base) => TextTheme(
+      displaySmall: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, height: 1.25, color: base),
+      headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.35, color: base),
+      titleLarge: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.4, color: base),
+      titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.45, color: base),
+      titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.45, color: base),
+      bodyLarge: TextStyle(fontSize: 16, height: 1.6, color: base),
+      bodyMedium: TextStyle(fontSize: 14.5, height: 1.6, color: base),
+      bodySmall: TextStyle(fontSize: 12.5, height: 1.55, color: base.withValues(alpha: 0.7)),
+      labelLarge: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: base),
+    );
+
+/// مسافات موحّدة
+class Sp {
+  static const xs = 4.0, s = 8.0, m = 12.0, l = 16.0, xl = 24.0, xxl = 32.0;
+}
+
+/// ألوان الهوية: تدرّج البطاقة الرئيسية (نفس تدرّج الأيقونة)
+class Brand extends ThemeExtension<Brand> {
+  final Color heroTop, heroBottom, onHero;
+  const Brand(this.heroTop, this.heroBottom, this.onHero);
+  static Brand of(ColorScheme cs, Brightness b, String theme) {
+    if (theme == 'green') {
+      return b == Brightness.light
+          ? const Brand(Color(0xFF4CC57A), Color(0xFF128049), Colors.white)
+          : const Brand(Color(0xFF1F7D50), Color(0xFF0B3D27), Colors.white);
+    }
+    return Brand(cs.primary, Color.lerp(cs.primary, Colors.black, 0.35)!, cs.onPrimary);
+  }
+
+  @override
+  Brand copyWith({Color? heroTop, Color? heroBottom, Color? onHero}) =>
+      Brand(heroTop ?? this.heroTop, heroBottom ?? this.heroBottom, onHero ?? this.onHero);
+  @override
+  Brand lerp(Brand? o, double t) => o == null
+      ? this
+      : Brand(Color.lerp(heroTop, o.heroTop, t)!, Color.lerp(heroBottom, o.heroBottom, t)!, Color.lerp(onHero, o.onHero, t)!);
+}
+
 /// لون ذهبي للزخارف
 class Gold extends ThemeExtension<Gold> {
   final Color color;
@@ -117,4 +161,5 @@ extension ThemeX on BuildContext {
   ColorScheme get cs => Theme.of(this).colorScheme;
   Color get gold => Theme.of(this).extension<Gold>()?.color ?? const Color(0xFFB8893B);
   TextTheme get tt => Theme.of(this).textTheme;
+  Brand get brand => Theme.of(this).extension<Brand>() ?? Brand.of(cs, Theme.of(this).brightness, 'x');
 }

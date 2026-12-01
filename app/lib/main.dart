@@ -3,6 +3,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'azkar/azkar_screen.dart';
+import 'core/auto_setup.dart';
 import 'core/hijri.dart';
 import 'core/l10n.dart';
 import 'core/permissions.dart';
@@ -21,6 +22,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.init();
   settings = await Settings.load();
+  // أول تشغيل: لغة الموبايل + طريقة الحساب والمدينة من المنطقة الزمنية
+  WidgetsLocale.isArabic = WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ar';
+  if (settings['onboarded'] != true) await autoSetupFromTimezone();
   // التلاوة تكمّل في الخلفية مع تحكم من شاشة القفل والسماعة
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.sakina.recitation',
@@ -177,7 +181,7 @@ class Welcome extends StatelessWidget {
             const Spacer(),
             Text(
               settings.isAr
-                  ? 'هنطلب إذن الإشعارات عشان الأذان، وتقدر تحدد موقعك من الإعدادات أو تختار مدينتك (الافتراضي: القاهرة).'
+                  ? 'في الخطوة التالية سنطلب الأذونات اللازمة للأذان. ويمكنك تحديد موقعك أو اختيار مدينتك من الإعدادات.'
                   : "We'll ask for notification permission for the adhan. Set your location in Settings (default: Cairo).",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),

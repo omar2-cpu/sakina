@@ -102,11 +102,11 @@ class Updater {
     _busy = true;
     final ar = settings.isAr;
     try {
-      toast(context, ar ? 'جاري البحث عن تحديث…' : 'Checking for updates…');
+      toast(context, ar ? 'جارٍ البحث عن تحديث…' : 'Checking for updates…');
       final u = await check();
       if (!context.mounted) return;
       if (u == null) {
-        toast(context, ar ? 'عندك آخر نسخة ✓' : "You're up to date ✓");
+        toast(context, ar ? 'لديك أحدث إصدار' : "You're up to date ✓");
         return;
       }
       final progress = ValueNotifier<double>(0);
@@ -122,7 +122,7 @@ class Updater {
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (context.mounted) await _install(context, u, f, silentIfPossible: false);
     } catch (_) {
-      if (context.mounted) toast(context, ar ? 'تعذّر التحديث — تأكد من الإنترنت' : 'Update failed — check your connection');
+      if (context.mounted) toast(context, ar ? 'تعذّر التحديث، تحقّق من اتصال الإنترنت' : 'Update failed — check your connection');
     } finally {
       _busy = false;
     }
@@ -136,12 +136,12 @@ class Updater {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: Text(ar ? 'تحديث جديد: ${u.version} 🎉' : 'New update: ${u.version} 🎉'),
+          title: Text(ar ? 'تحديث جديد: ${u.version}' : 'New update: ${u.version}'),
           content: Text(ar
-              ? 'عشان سكينة يقدر يحدّث نفسه، أندرويد محتاج تسمحله مرة واحدة بس.\n\nهيفتحلك الإعدادات: فعّل "السماح من هذا المصدر" وارجع.'
+              ? 'ليتمكن سكينة من تحديث نفسه، يحتاج أندرويد إلى إذنك مرة واحدة فقط.\n\nستُفتح الإعدادات: فعّل «السماح من هذا المصدر» ثم عُد إلى التطبيق.'
               : 'To let Sakina update itself, Android needs a one-time permission.\n\nEnable "Allow from this source" and come back.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(ar ? 'بعدين' : 'Later')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(ar ? 'لاحقًا' : 'Later')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(ar ? 'تمام' : 'OK')),
           ],
         ),
@@ -151,7 +151,7 @@ class Updater {
       await Native.openInstallPermission();
       return; // هيكمّل في الفحص الجاي لما يرجع للتطبيق
     }
-    if (!silentIfPossible && context.mounted) toast(context, ar ? 'جاري التسطيب…' : 'Installing…');
+    if (!silentIfPossible && context.mounted) toast(context, ar ? 'جارٍ التثبيت…' : 'Installing…');
     await Native.installApk(f.path);
   }
 }

@@ -43,19 +43,19 @@ class Perms {
     final loc = await Permission.locationWhenInUse.isGranted;
 
     return [
-      Perm('notifications', _t('الإشعارات', 'Notifications'), _t('عشان الأذان والتذكيرات يظهروا', 'So the adhan and reminders can appear'),
+      Perm('notifications', _t('الإشعارات', 'Notifications'), _t('لتظهر لك تنبيهات الأذان والتذكيرات', 'So the adhan and reminders can appear'),
           Icons.notifications_active_outlined, true, b(s['notifications']), () async {
         final r = await Permission.notification.request();
         if (!r.isGranted) await Native.openNotificationSettings();
       }),
       if (sdk >= 31)
-        Perm('exact', _t('المنبّهات الدقيقة', 'Exact alarms'), _t('عشان الأذان يشتغل في الدقيقة بالظبط', 'So the adhan plays on the exact minute'),
+        Perm('exact', _t('المنبّهات الدقيقة', 'Exact alarms'), _t('ليُرفع الأذان في وقته بالدقيقة', 'So the adhan plays on the exact minute'),
             Icons.alarm_on, true, b(s['exact']), Native.openExactSettings),
       Perm('battery', _t('استثناء من توفير البطارية', 'Battery exemption'),
-          _t('عشان النظام ما يوقفش الأذان وهو في الخلفية', 'So the system doesn’t stop the adhan in the background'),
+          _t('حتى لا يوقف النظام الأذان أثناء عمل التطبيق في الخلفية', 'So the system doesn’t stop the adhan in the background'),
           Icons.battery_charging_full, true, b(s['battery']), Native.requestBattery),
       if (sdk >= 34)
-        Perm('fullScreen', _t('شاشة الأذان', 'Adhan screen'), _t('عشان شاشة الأذان تظهر والموبايل مقفول', 'So the adhan screen shows on the lock screen'),
+        Perm('fullScreen', _t('شاشة الأذان', 'Adhan screen'), _t('لتظهر شاشة الأذان والهاتف مقفل', 'So the adhan screen shows on the lock screen'),
             Icons.fullscreen, true, b(s['fullScreen']), Native.openFullScreenSettings),
       if (_xiaomi(maker)) ...[
         Perm('miuiLock', _t('العرض على شاشة القفل (شاومي)', 'Show on lock screen (Xiaomi)'),
@@ -67,7 +67,7 @@ class Perms {
                 : (s['miuiLock'] == null || s['miuiBackground'] == null ? PermState.unknown : PermState.missing),
             Native.openMiuiPermissions),
         Perm('autostart', _t('التشغيل التلقائي (شاومي)', 'Autostart (Xiaomi)'),
-            _t('فعّل «التشغيل التلقائي» لسكينة عشان الأذان يرجع بعد إعادة تشغيل الموبايل', 'Enable “Autostart” so the adhan survives a reboot'),
+            _t('فعّل «التشغيل التلقائي» لسكينة ليستمر الأذان بعد إعادة تشغيل الهاتف', 'Enable “Autostart” so the adhan survives a reboot'),
             Icons.restart_alt, true, PermState.unknown, Native.openAutostart),
       ] else if (['oppo', 'realme', 'oneplus', 'vivo', 'iqoo', 'huawei', 'honor', 'infinix', 'tecno', 'itel', 'samsung'].contains(maker))
         Perm('autostart', _t('التشغيل في الخلفية', 'Background activity'),
@@ -78,15 +78,15 @@ class Perms {
         final r = await Permission.locationWhenInUse.request();
         if (r.isGranted) {
           final pos = await Native.getLocation();
-          if (pos != null) settings.setAll({'lat': pos.lat, 'lng': pos.lng, 'place': _t('موقعي الحالي', 'My location')});
+          if (pos != null) settings.setAll({'lat': pos.lat, 'lng': pos.lng, 'place': '@me'});
         } else if (r.isPermanentlyDenied) {
           await Native.openAppDetails();
         }
       }),
       if (settings['silentOn'] == true)
-        Perm('dnd', _t('عدم الإزعاج', 'Do Not Disturb'), _t('عشان الصامت التلقائي وقت الصلاة', 'For auto-silence during prayer'),
+        Perm('dnd', _t('عدم الإزعاج', 'Do Not Disturb'), _t('لتفعيل الوضع الصامت تلقائيًا وقت الصلاة', 'For auto-silence during prayer'),
             Icons.do_not_disturb_on_outlined, false, b(s['dnd']), Native.openDndSettings),
-      Perm('install', _t('تثبيت التحديثات', 'Install updates'), _t('عشان سكينة يحدّث نفسه لوحده', 'So Sakina can update itself'),
+      Perm('install', _t('تثبيت التحديثات', 'Install updates'), _t('ليتمكن سكينة من تحديث نفسه تلقائيًا', 'So Sakina can update itself'),
           Icons.system_update, false, b(s['install']), Native.openInstallPermission),
     ];
   }
@@ -148,12 +148,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(_t('متأكد؟', 'Are you sure?')),
-        content: Text(_t('من غير الأذونات دي الأذان ممكن يتأخر أو ما يشتغلش خالص. تقدر تكمّلها بعدين من الإعدادات.',
+        title: Text(_t('هل أنت متأكد؟', 'Are you sure?')),
+        content: Text(_t('بدون هذه الأذونات قد يتأخر الأذان أو لا يُرفع إطلاقًا. يمكنك إكمالها لاحقًا من الإعدادات.',
             'Without these, the adhan may be late or not play at all. You can finish later from Settings.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(_t('تخطي', 'Skip'))),
-          FilledButton(onPressed: () => Navigator.pop(c, false), child: Text(_t('أكمّل الأذونات', 'Continue setup'))),
+          FilledButton(onPressed: () => Navigator.pop(c, false), child: Text(_t('أكمل الأذونات', 'Continue setup'))),
         ],
       ),
     );
@@ -201,7 +201,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
-                    child: Text(_t('أندرويد مش بيقولنا حالة الإذن ده — فعّلته؟', 'Android can’t report this one — did you enable it?'),
+                    child: Text(_t('لا يتيح أندرويد معرفة حالة هذا الإذن. هل فعّلته؟', 'Android can’t report this one — did you enable it?'),
                         style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
                   ),
                   FilledButton.tonal(
@@ -210,7 +210,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
                       setState(() => pendingConfirm = null);
                       _load();
                     },
-                    child: Text(_t('أيوه، فعّلته', 'Yes, done')),
+                    child: Text(_t('نعم، فعّلته', 'Yes, done')),
                   ),
                 ]),
               ],
@@ -231,7 +231,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
             ? const Center(child: CircularProgressIndicator())
             : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 Text(
-                  _t('عشان الأذان يوصلك في وقته حتى والتطبيق مقفول، سكينة محتاج الأذونات دي. اضغط على أي إذن يوديك على الصفحة اللي تفعّله منها، وارجع هنا.',
+                  _t('ليصلك الأذان في وقته حتى والتطبيق مغلق، يحتاج سكينة إلى هذه الأذونات. اضغط على أي إذن لفتح صفحة تفعيله، ثم عُد إلى هنا.',
                       'For the adhan to reach you on time even when the app is closed, Sakina needs these. Tap each one to open its settings page, then come back.'),
                   style: TextStyle(color: cs.onSurfaceVariant, height: 1.7),
                 ),
@@ -264,9 +264,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
                     FilledButton(
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                       onPressed: left == 0 ? _finish : null,
-                      child: Text(left == 0 ? _t('كده تمام — ابدأ', 'All set — start') : _t('فاضل ${n(left)} إذن مطلوب', '$left required left')),
+                      child: Text(left == 0 ? _t('تم، لنبدأ', 'All set — start') : _t('متبقٍّ ${n(left)} من الأذونات المطلوبة', '$left required left')),
                     ),
-                    TextButton(onPressed: _skip, child: Text(_t('تخطي الآن', 'Skip for now'), style: TextStyle(color: cs.onSurfaceVariant))),
+                    TextButton(onPressed: _skip, child: Text(_t('تخطٍّ الآن', 'Skip for now'), style: TextStyle(color: cs.onSurfaceVariant))),
                   ]),
                 ),
               )

@@ -15,14 +15,14 @@ class PrivacyScreen extends StatelessWidget {
     final cs = context.cs;
     final perms = <(IconData, String, String)>[
       (Icons.place_outlined, _t('الموقع (اختياري)', 'Location (optional)'),
-          _t('لحساب مواقيت الصلاة واتجاه القبلة بدقة. بيتحسب على جهازك ومش بيتبعت لأي حد. تقدر تختار مدينتك بدل ما تدّي الصلاحية.',
+          _t('لحساب مواقيت الصلاة واتجاه القبلة بدقة. يُحسب على جهازك ولا يُرسل إلى أي جهة، ويمكنك اختيار مدينتك بدلًا من منح الإذن.',
               'To calculate prayer times and Qibla. Computed on your device and never sent anywhere. You can pick a city instead.')),
       (Icons.notifications_outlined, _t('الإشعارات', 'Notifications'),
           _t('للأذان والتذكيرات (الأذكار، الكهف، الختمة…).', 'For the adhan and reminders.')),
       (Icons.alarm_on, _t('المنبهات الدقيقة', 'Exact alarms'),
-          _t('عشان الأذان يشتغل في وقته بالظبط حتى والتطبيق مقفول.', 'So the adhan plays exactly on time, even when the app is closed.')),
+          _t('ليُرفع الأذان في وقته تمامًا حتى والتطبيق مغلق.', 'So the adhan plays exactly on time, even when the app is closed.')),
       (Icons.restart_alt, _t('التشغيل بعد إعادة التشغيل', 'Run at startup'),
-          _t('عشان يرجّع مواعيد الأذان لو قفلت الموبايل وفتحته.', 'To restore adhan alarms after you restart your phone.')),
+          _t('لاستعادة مواعيد الأذان بعد إعادة تشغيل الهاتف.', 'To restore adhan alarms after you restart your phone.')),
       (Icons.do_not_disturb_on_outlined, _t('عدم الإزعاج (اختياري)', 'Do Not Disturb (optional)'),
           _t('بس لو فعّلت "الصامت وقت الصلاة".', 'Only if you enable "Silence during prayer".')),
       (Icons.wifi, _t('الإنترنت', 'Internet'),
@@ -54,7 +54,7 @@ class PrivacyScreen extends StatelessWidget {
             ]),
           ),
         ),
-        SectionTitle(_t('الصلاحيات اللي بنطلبها وليه', 'Permissions we use, and why')),
+        SectionTitle(_t('الأذونات التي نطلبها، ولماذا', 'Permissions we use, and why')),
         Group([
           for (final (i, title, why) in perms)
             ListTile(
@@ -72,7 +72,7 @@ class PrivacyScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              _t('لما تسمع تلاوة بيتم التحميل من EveryAyah.com، ولما تفتح تفسير أونلاين بيتم من Quran.com. مش بنبعت معاهم أي بيانات عنك، والطلبات العادية دي هي اللي بيشوفوها بس (زي أي موقع بتفتحه).',
+              _t('عند الاستماع إلى تلاوة تُحمَّل من EveryAyah.com، وعند فتح تفسير عبر الإنترنت يُحمَّل من Quran.com. لا نرسل إليهم أي بيانات عنك، وما يصلهم هو طلب عادي كأي موقع تفتحه.',
                   'Recitations stream from EveryAyah.com and online tafsir from Quran.com. We send no information about you — they only see a normal web request.'),
               style: const TextStyle(height: 1.7),
             ),

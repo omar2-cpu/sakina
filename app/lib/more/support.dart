@@ -102,7 +102,7 @@ class SupportScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _t('التحويل بيتم من تطبيق البنك أو InstaPay بتاعك. سكينة مش بيطلب ولا بيشوف أي بيانات بنكية أو كروت.',
+                  _t('يتم التحويل من تطبيق البنك أو InstaPay الخاص بك، ولا يطلب سكينة أي بيانات بنكية ولا يطّلع عليها.',
                       'Payment happens in your own bank/InstaPay app. Sakina never asks for or sees any card or bank data.'),
                   style: const TextStyle(fontSize: 13, height: 1.6),
                 ),
@@ -111,7 +111,7 @@ class SupportScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(_t('ومش لازم فلوس: دعوة حلوة، أو إنك تشارك التطبيق مع حد، ده كمان دعم كبير 🌿', 'A prayer or sharing the app with a friend is great support too 🌿'),
+        Text(_t('والدعم لا يقتصر على المال: دعوة صادقة، أو مشاركة التطبيق مع من يحتاجه، دعمٌ كبير أيضًا.', 'A prayer or sharing the app with a friend is great support too 🌿'),
             textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
       ]),
     );

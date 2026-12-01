@@ -163,7 +163,7 @@ class ImsakiyaScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('${t('imsakiya')} ${days.isEmpty ? '' : n(days.first.$2.y)}')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        Text('${settings['place']} — ${settings.isAr ? 'الإمساك قبل الفجر بـ ١٠ دقائق' : 'Imsak = 10 min before Fajr'}',
+        Text('${settings.placeName} — ${settings.isAr ? 'الإمساك قبل الفجر بـ ١٠ دقائق' : 'Imsak = 10 min before Fajr'}',
             textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
         const SizedBox(height: 8),
         Card(
