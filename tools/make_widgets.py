@@ -28,7 +28,7 @@ w('widget_small.xml', f'''<LinearLayout {A} android:id="@+id/root" android:layou
     </LinearLayout>
     {tv("nextTime", 28, bold=True)}
     {CHRONO.format(s=14)}
-    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
     {tv("place", 11, color="@color/w_sub")}
 </LinearLayout>''')
 
@@ -57,7 +57,7 @@ w('prayer_widget.xml', f'''<LinearLayout {A} android:id="@+id/root" android:layo
         </LinearLayout>
         {tv("nextTime", 26, bold=True)}
         {CHRONO.format(s=13)}
-        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
         {tv("place", 11, color="@color/w_sub")}
     </LinearLayout>
     <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15" android:orientation="vertical"
