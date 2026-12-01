@@ -1,0 +1,1 @@
+Adhan screen over the lock screen (stop with any volume key), background recitation with lock-screen controls, permissions setup screen, adhan check with a 1-minute test.
