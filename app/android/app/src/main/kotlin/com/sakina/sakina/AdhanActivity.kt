@@ -41,8 +41,8 @@ class AdhanActivity : Activity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.statusBarColor = Color.parseColor("#163A2F")
-        window.navigationBarColor = Color.parseColor("#0E2A22")
+        window.statusBarColor = Color.parseColor("#1E9A5E")
+        window.navigationBarColor = Color.parseColor("#0F5A37")
 
         // لو الأذان خلص قبل ما الشاشة تفتح
         if (!AdhanService.isPlaying) { finish(); return }
@@ -58,7 +58,7 @@ class AdhanActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(32f).toInt(), dp(48f).toInt(), dp(32f).toInt(), dp(48f).toInt())
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#163A2F"), Color.parseColor("#0E2A22")))
+                intArrayOf(Color.parseColor("#1E9A5E"), Color.parseColor("#0F5A37")))
         }
         fun text(s: String, size: Float, color: Int, bold: Boolean = false, top: Float = 0f) = TextView(this).apply {
             text = s
@@ -70,18 +70,19 @@ class AdhanActivity : Activity() {
                 .apply { topMargin = dp(top).toInt() }
         }
 
-        // دائرة فيها رمز المسجد
-        val badge = TextView(this).apply {
-            text = "۞"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f)
-            setTextColor(gold)
-            gravity = Gravity.CENTER
+        // شعار سكينة جوه دايرة
+        val badge = android.widget.FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(1.5f).toInt(), gold)
-                setColor(Color.parseColor("#1F4D3F"))
+                setColor(Color.parseColor("#1E9A5E"))
             }
-            layoutParams = LinearLayout.LayoutParams(dp(112f).toInt(), dp(112f).toInt())
+            layoutParams = LinearLayout.LayoutParams(dp(128f).toInt(), dp(128f).toInt())
+            addView(android.widget.ImageView(this@AdhanActivity).apply {
+                setImageResource(R.drawable.sakina_glyph)
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                layoutParams = android.widget.FrameLayout.LayoutParams(dp(70f).toInt(), dp(92f).toInt(), Gravity.CENTER)
+            })
         }
         root.addView(badge)
         root.addView(text(o.optString("title", "حان وقت الصلاة"), 26f, cream, bold = true, top = 32f))
@@ -91,7 +92,7 @@ class AdhanActivity : Activity() {
         val stopBtn = TextView(this).apply {
             text = "إيقاف الأذان"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            setTextColor(Color.parseColor("#0E2A22"))
+            setTextColor(Color.parseColor("#0F5A37"))
             typeface = Typeface.create(kufi, Typeface.BOLD)
             gravity = Gravity.CENTER
             background = GradientDrawable().apply { cornerRadius = dp(32f); setColor(cream) }

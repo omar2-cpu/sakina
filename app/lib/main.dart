@@ -165,7 +165,7 @@ class Welcome extends StatelessWidget {
           padding: const EdgeInsets.all(28),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Spacer(),
-            Icon(Icons.mosque_outlined, size: 72, color: cs.primary),
+            Center(child: Image.asset('assets/images/glyph.png', height: 96, color: cs.primary)),
             const SizedBox(height: 12),
             Text(t('app'), textAlign: TextAlign.center, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: cs.primary)),
             Text(settings.isAr ? 'صلاة وقرآن وأذكار — بهدوء' : 'Prayer, Quran & adhkar — peacefully',

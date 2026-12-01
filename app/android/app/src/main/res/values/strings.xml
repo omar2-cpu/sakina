@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_desc">الصلاة القادمة ومواقيت اليوم</string>
+    <string name="app_name">Sakina</string>
+    <string name="widget_name">Sakina — Prayer</string>
+    <string name="widget_desc">Next prayer and today’s times</string>
 </resources>
