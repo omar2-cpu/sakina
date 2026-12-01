@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/settings.dart';
@@ -41,6 +42,7 @@ class QuranAudio {
   static final current = ValueNotifier<Ayah?>(null);
   static final playing = ValueNotifier<bool>(false);
   static List<Ayah> _queue = [];
+  static bool _continuous = false; // يكمّل للسورة اللي بعدها لما السورة تخلص
   static StreamSubscription? _sub;
   static Directory? _dir;
 
@@ -60,19 +62,36 @@ class QuranAudio {
     });
     player.playerStateStream.listen((s) {
       playing.value = s.playing && s.processingState != ProcessingState.completed;
-      if (s.processingState == ProcessingState.completed) current.value = null;
+      if (s.processingState == ProcessingState.completed) {
+        final last = _queue.isEmpty ? null : _queue.last;
+        // التلاوة العادية بتكمّل للسورة اللي بعدها لوحدها
+        if (_continuous && last != null && last.s < 114 && last.n == Quran.surahs[last.s - 1].ayahs.length) {
+          play(Quran.surahs[last.s].ayahs);
+        } else {
+          current.value = null;
+        }
+      }
     });
   }
 
   /// يشغّل من آية لآية، كل آية تتكرر [repeat] مرة، ولو [loop] يعيد المقطع كله
   static Future<void> play(List<Ayah> ayahs, {int? repeat, bool loop = false}) async {
     await _init();
+    _continuous = repeat == null && !loop;
     repeat ??= (settings['repeat'] as num).toInt();
+    final r = reciters.firstWhere((x) => x.id == reciter, orElse: () => reciters.first);
     _queue = [for (final a in ayahs) for (var i = 0; i < repeat; i++) a];
     final sources = <AudioSource>[];
     for (final a in _queue) {
       final f = await localFile(a);
-      sources.add(await f.exists() ? AudioSource.file(f.path) : AudioSource.uri(Uri.parse(url(a))));
+      // بيانات بتظهر في شاشة القفل والإشعار والسماعة البلوتوث
+      final tag = MediaItem(
+        id: '${a.key}#${sources.length}',
+        title: 'سورة ${Quran.surahs[a.s - 1].name} — آية ${a.n}',
+        artist: settings.isAr ? r.ar : r.en,
+        album: 'سكينة',
+      );
+      sources.add(await f.exists() ? AudioSource.file(f.path, tag: tag) : AudioSource.uri(Uri.parse(url(a)), tag: tag));
     }
     await player.setLoopMode(loop ? LoopMode.all : LoopMode.off);
     await player.setAudioSources(sources, initialIndex: 0);

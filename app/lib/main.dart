@@ -1,4 +1,5 @@
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'azkar/azkar_screen.dart';
@@ -19,6 +20,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.init();
   settings = await Settings.load();
+  // التلاوة تكمّل في الخلفية مع تحكم من شاشة القفل والسماعة
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.sakina.recitation',
+    androidNotificationChannelName: 'التلاوة',
+    androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/ic_stat_mosque',
+    notificationColor: const Color(0xFF1F4D3F),
+  );
   runApp(const SakinaApp());
   // التحميل التقيل بعد ما الواجهة تظهر
   Quran.load();

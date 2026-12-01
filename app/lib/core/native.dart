@@ -20,6 +20,12 @@ class Native {
   static Future<void> stopAdhan() => _safe(() => _c.invokeMethod('stopAdhan'));
 
   static Future<String> abi() async => await _safe(() => _c.invokeMethod<String>('abi')) ?? 'arm64-v8a';
+  static Future<Map<String, dynamic>> adhanStatus() async =>
+      Map<String, dynamic>.from(await _safe(() => _c.invokeMapMethod<String, dynamic>('adhanStatus')) ?? {});
+  static Future<void> testAdhan(Map<String, Object?> o) => _safe(() => _c.invokeMethod('testAdhan', jsonEncode(o)));
+  static Future<void> openAutostart() => _safe(() => _c.invokeMethod('openAutostart'));
+  static Future<void> openAppDetails() => _safe(() => _c.invokeMethod('openAppDetails'));
+  static Future<void> openFullScreenSettings() => _safe(() => _c.invokeMethod('openFullScreenSettings'));
   static Future<bool> canInstall() async => await _safe(() => _c.invokeMethod<bool>('canInstall')) ?? false;
   static Future<void> openInstallPermission() => _safe(() => _c.invokeMethod('openInstallPermission'));
   static Future<bool> installApk(String path) async => await _safe(() => _c.invokeMethod<bool>('installApk', path)) ?? false;

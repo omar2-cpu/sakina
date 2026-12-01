@@ -68,6 +68,33 @@ object Alarms {
         return PendingIntent.getBroadcast(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    /** منبّه واحد إضافي من غير ما نلمس الباقي (لاختبار الأذان) */
+    fun scheduleOne(ctx: Context, o: JSONObject) {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val pi = pending(ctx, o.getInt("id"), o)
+        if (canExact(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.getLong("at"), pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.getLong("at"), pi)
+    }
+
+    /** أقرب أذان متسجّل (للتشخيص) */
+    fun nextAdhan(ctx: Context): JSONObject? {
+        val arr = JSONArray(prefs(ctx).getString(KEY_ALARMS, "[]"))
+        val now = System.currentTimeMillis()
+        var best: JSONObject? = null
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            if (o.optString("kind") != "adhan" || o.getLong("at") <= now) continue
+            if (best == null || o.getLong("at") < best.getLong("at")) best = o
+        }
+        return best
+    }
+
+    fun adhanCount(ctx: Context): Int {
+        val arr = JSONArray(prefs(ctx).getString(KEY_ALARMS, "[]"))
+        val now = System.currentTimeMillis()
+        return (0 until arr.length()).count { arr.getJSONObject(it).let { o -> o.optString("kind") == "adhan" && o.getLong("at") > now } }
+    }
+
     fun cancelAll(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         val ids = JSONArray(prefs(ctx).getString(KEY_IDS, "[]"))

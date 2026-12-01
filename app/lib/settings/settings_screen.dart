@@ -20,6 +20,7 @@ import '../prayer/scheduler.dart';
 import '../quran/audio.dart';
 import '../quran/data.dart';
 import 'cities.dart';
+import '../more/adhan_check.dart';
 import '../more/privacy.dart';
 import '../more/support.dart';
 
@@ -443,6 +444,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       // ===== ضمان وصول الأذان =====
       SectionTitle(t('reliability')),
       Group([
+        Tile(
+          icon: Icons.health_and_safety_outlined,
+          title: _ar('فحص الأذان واختباره', 'Check & test the adhan'),
+          subtitle: _ar('يكشف أي حاجة ممكن تمنع الأذان، وفيه اختبار بعد دقيقة', 'Finds anything that could block the adhan, with a 1-minute test'),
+          onTap: () => openAdhanCheck(context),
+        ),
         perm(_ar('الإشعارات', 'Notifications'), notif, () async {
           await Scheduler.requestPermissions();
           _checkPerms();

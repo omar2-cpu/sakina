@@ -5,12 +5,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sakina/native").setMethodCallHandler { call, result ->
@@ -39,6 +39,31 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "stopAdhan" -> { AdhanService.stop(ctx); result.success(true) }
+                "testAdhan" -> {
+                    val o = JSONObject(call.arguments as String)
+                    Alarms.scheduleOne(ctx, o.put("id", 999).put("kind", "adhan").put("at", System.currentTimeMillis() + o.optLong("delay", 60000)))
+                    result.success(true)
+                }
+                "adhanStatus" -> {
+                    val n = Alarms.nextAdhan(ctx)
+                    result.success(mapOf(
+                        "count" to Alarms.adhanCount(ctx),
+                        "nextAt" to (n?.getLong("at") ?: 0L),
+                        "nextTitle" to (n?.optString("title") ?: ""),
+                        "manufacturer" to Build.MANUFACTURER.lowercase(),
+                        "sdk" to Build.VERSION.SDK_INT,
+                        "fullScreen" to (Build.VERSION.SDK_INT < 34 || getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()),
+                    ))
+                }
+                "openAutostart" -> result.success(OemSettings.openAutostart(this))
+                "openAppDetails" -> {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                    result.success(true)
+                }
+                "openFullScreenSettings" -> {
+                    if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
+                    result.success(true)
+                }
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a")
                 "canInstall" -> result.success(SelfUpdater.canInstall(ctx))
                 "openInstallPermission" -> { SelfUpdater.openInstallPermission(this); result.success(true) }

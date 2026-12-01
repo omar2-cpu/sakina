@@ -5,6 +5,7 @@ import '../core/l10n.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
 import '../quran/khatma.dart';
+import 'adhan_check.dart';
 import 'calendar.dart';
 import 'content.dart';
 import 'prayer_log.dart';
@@ -19,6 +20,7 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = <(IconData, String, Widget)>[
       (Icons.explore_outlined, t('qibla'), const QiblaScreen()),
+      (Icons.health_and_safety_outlined, settings.isAr ? 'فحص الأذان' : 'Adhan check', const AdhanCheckScreen()),
       (Icons.event_available, t('khatma'), const KhatmaScreen()),
       (Icons.calendar_month_outlined, t('calendar'), const CalendarScreen()),
       (Icons.nights_stay_outlined, t('imsakiya'), const ImsakiyaScreen()),

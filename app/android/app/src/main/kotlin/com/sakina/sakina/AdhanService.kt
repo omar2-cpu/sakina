@@ -5,8 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -17,14 +19,23 @@ import android.os.IBinder
 import org.json.JSONObject
 import java.io.File
 
-/** خدمة أمامية بتشغّل الأذان كامل، مع زرار "إيقاف" في الإشعار */
+/**
+ * خدمة الأذان: بتشغّل الأذان كامل، وبتعرض شاشة الأذان (حتى فوق شاشة القفل) زي المنبّه.
+ * طرق الإيقاف: زرار "إيقاف" في الشاشة أو الإشعار، أي زرار صوت، أو سحب الإشعار.
+ * (زرار القفل مش بيوقفه عن قصد: عشان لو الشاشة طفت لوحدها الأذان يكمّل)
+ */
 class AdhanService : Service() {
     private var player: MediaPlayer? = null
+    private var keysReceiver: BroadcastReceiver? = null
+    private var startVolume = -1
 
     companion object {
-        const val CHANNEL = "adhan_v1"
+        const val CHANNEL = "adhan_v2"
         const val NOTIF_ID = 7001
         const val ACTION_STOP = "com.sakina.STOP_ADHAN"
+        const val ACTION_STOPPED = "com.sakina.ADHAN_STOPPED"
+        @Volatile var isPlaying = false
+        @Volatile var current: JSONObject? = null
 
         fun start(ctx: Context, o: JSONObject) {
             val i = Intent(ctx, AdhanService::class.java).putExtra("payload", o.toString())
@@ -34,39 +45,47 @@ class AdhanService : Service() {
                 // لو النظام منع الخدمة: إشعار عادي على الأقل
                 ensureChannel(ctx)
                 ctx.getSystemService(NotificationManager::class.java)
-                    .notify(NOTIF_ID, build(ctx, o.optString("title"), o.optString("body"), false))
+                    .notify(NOTIF_ID, build(ctx, o, false))
             }
         }
 
-        fun stop(ctx: Context) = ctx.stopService(Intent(ctx, AdhanService::class.java))
+        fun stop(ctx: Context) = ctx.startService(Intent(ctx, AdhanService::class.java).setAction(ACTION_STOP))
 
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT < 26) return
             val nm = ctx.getSystemService(NotificationManager::class.java)
+            nm.deleteNotificationChannel("adhan_v1") // القناة القديمة
             if (nm.getNotificationChannel(CHANNEL) != null) return
             val ch = NotificationChannel(CHANNEL, "الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "إشعار دخول وقت الصلاة"
-                setSound(null, null) // الصوت بتشغله الخدمة نفسها
+                description = "دخول وقت الصلاة"
+                setSound(null, null) // الصوت بتشغّله الخدمة نفسها
                 enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                setBypassDnd(false)
             }
             nm.createNotificationChannel(ch)
         }
 
-        fun build(ctx: Context, title: String, body: String, withStop: Boolean): Notification {
-            val open = PendingIntent.getActivity(ctx, 0,
-                ctx.packageManager.getLaunchIntentForPackage(ctx.packageName),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        fun build(ctx: Context, o: JSONObject, playing: Boolean): Notification {
+            val screen = Intent(ctx, AdhanActivity::class.java)
+                .putExtra("payload", o.toString())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            val full = PendingIntent.getActivity(ctx, 2, screen, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL) else Notification.Builder(ctx))
                 .setSmallIcon(R.drawable.ic_stat_mosque)
-                .setContentTitle(title)
-                .setContentText(body)
-                .setContentIntent(open)
+                .setContentTitle(o.optString("title", "حان وقت الصلاة"))
+                .setContentText(if (playing) "اضغط أي زرار صوت لإيقاف الأذان" else o.optString("body"))
+                .setSubText(o.optString("body"))
+                .setContentIntent(full)
                 .setCategory(Notification.CATEGORY_ALARM)
-                .setAutoCancel(true)
-            if (withStop) {
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setColor(0xFF1F4D3F.toInt())
+                .setAutoCancel(!playing)
+            if (playing) {
+                b.setFullScreenIntent(full, true)
+                b.setOngoing(true)
                 val stop = PendingIntent.getService(ctx, 1,
-                    Intent(ctx, AdhanService::class.java).setAction(ACTION_STOP),
-                    PendingIntent.FLAG_IMMUTABLE)
+                    Intent(ctx, AdhanService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
                 b.addAction(Notification.Action.Builder(null, "إيقاف الأذان", stop).build())
                 b.setDeleteIntent(stop)
             }
@@ -77,22 +96,52 @@ class AdhanService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) { finishAdhan(); return START_NOT_STICKY }
         val o = JSONObject(intent?.getStringExtra("payload") ?: "{}")
         ensureChannel(this)
-        val n = build(this, o.optString("title", "حان وقت الصلاة"), o.optString("body", ""), true)
-        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        else startForeground(NOTIF_ID, n)
 
         val audio = getSystemService(AudioManager::class.java)
         val silentPhone = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
         val sound = o.optString("sound", "raw:adhan_fakhry")
-        if (sound == "none" || (o.optBoolean("respectSilent", true) && silentPhone)) {
-            // نسيب الإشعار ظاهر من غير صوت
+        val willPlay = !(sound == "none" || (o.optBoolean("respectSilent", true) && silentPhone))
+
+        val n = build(this, o, willPlay)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        else startForeground(NOTIF_ID, n)
+
+        if (!willPlay) {
+            // الموبايل صامت: إشعار بس من غير صوت ومن غير شاشة
             stopForeground(STOP_FOREGROUND_DETACH); stopSelf(); return START_NOT_STICKY
         }
+        current = o
+        isPlaying = true
+        listenForKeys(audio)
         play(sound)
+        // لو الشاشة شغالة والمستخدم بيستخدم الموبايل، أندرويد بيعرض إشعار منبثق بدل الشاشة الكاملة.
+        // نحاول نفتح الشاشة كمان (بتنجح لما التطبيق مفتوح أو الصلاحية متاحة).
+        try { startActivity(Intent(this, AdhanActivity::class.java).putExtra("payload", o.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         return START_NOT_STICKY
+    }
+
+    /** زرار الصوت = إيقاف الأذان (زي المنبّه) */
+    private fun listenForKeys(audio: AudioManager) {
+        startVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                when (i.action) {
+                    "android.media.VOLUME_CHANGED_ACTION" -> {
+                        // أي ضغطة على زرار الصوت (رفع أو خفض) بتوقف الأذان
+                        val type = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
+                        if (type == AudioManager.STREAM_ALARM || type == AudioManager.STREAM_MUSIC || type == AudioManager.STREAM_RING) finishAdhan()
+                    }
+                }
+            }
+        }
+        val f = IntentFilter().apply {
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+        }
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_EXPORTED) else registerReceiver(r, f)
+        keysReceiver = r
     }
 
     private fun play(sound: String) {
@@ -110,16 +159,31 @@ class AdhanService : Service() {
                 }
                 sound.startsWith("file:") -> mp.setDataSource(this, Uri.fromFile(File(sound.removePrefix("file:"))))
             }
-            mp.setOnCompletionListener { stopSelf() }
-            mp.setOnErrorListener { _, _, _ -> stopSelf(); true }
+            mp.setOnCompletionListener { finishAdhan() }
+            mp.setOnErrorListener { _, _, _ -> finishAdhan(); true }
             mp.prepare(); mp.start()
             player = mp
-        } catch (e: Exception) { mp.release(); stopSelf() }
+        } catch (e: Exception) { mp.release(); finishAdhan() }
+    }
+
+    /** نوقف الصوت ونسيب إشعار عادي فيه وقت الصلاة */
+    private fun finishAdhan() {
+        if (!isPlaying && player == null) { stopSelf(); return }
+        isPlaying = false
+        player?.run { try { stop() } catch (_: Exception) {}; release() }
+        player = null
+        keysReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+        keysReceiver = null
+        sendBroadcast(Intent(ACTION_STOPPED).setPackage(packageName))
+        val o = current
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        if (o != null) getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(this, o, false))
+        current = null
+        stopSelf()
     }
 
     override fun onDestroy() {
-        player?.run { try { stop() } catch (_: Exception) {}; release() }
-        player = null
+        if (isPlaying) finishAdhan()
         super.onDestroy()
     }
 }
