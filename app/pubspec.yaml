@@ -76,6 +76,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    - assets/icons/
   fonts:
     - family: KFGQPC
       fonts:

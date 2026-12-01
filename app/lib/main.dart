@@ -131,7 +131,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         title: Text(titles[tab], style: TextStyle(fontWeight: FontWeight.w700, color: tab == 0 ? context.cs.primary : null)),
       ),
       body: IndexedStack(index: tab, children: [
-        PrayerScreen(onOpenSettings: () => setState(() => tab = 4)),
+        PrayerScreen(onOpenSettings: () => setState(() => tab = 4), onOpenTab: (i) => setState(() => tab = i)),
         // المفتاح بيتغير لما البيانات تخلص تحميل، فالشاشة تتبني من جديد
         QuranScreen(key: ValueKey('q${Quran.loaded}')),
         AzkarScreen(key: ValueKey('a${Hisn.cats.isNotEmpty}')),

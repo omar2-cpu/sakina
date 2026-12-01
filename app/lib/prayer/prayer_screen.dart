@@ -9,6 +9,10 @@ import '../core/settings.dart';
 import '../core/theme.dart';
 import '../more/prayer_log.dart';
 import '../more/qibla.dart';
+import '../more/calendar.dart';
+import '../more/content.dart';
+import '../azkar/azkar_screen.dart';
+import '../quran/khatma.dart';
 import 'calc.dart';
 import 'scheduler.dart';
 import 'sun_arc.dart';
@@ -16,7 +20,8 @@ import 'dart:math' as math;
 
 class PrayerScreen extends StatefulWidget {
   final VoidCallback onOpenSettings;
-  const PrayerScreen({super.key, required this.onOpenSettings});
+  final void Function(int tab) onOpenTab;
+  const PrayerScreen({super.key, required this.onOpenSettings, required this.onOpenTab});
   @override
   State<PrayerScreen> createState() => _PrayerScreenState();
 }
@@ -161,81 +166,184 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
         ),
       ],
-      const SizedBox(height: 12),
-      // ===== المواقيت =====
+      const SizedBox(height: Sp.m),
+      // ===== المواقيت مع التنقّل بين الأيام =====
+      _dayHeader(now),
+      const SizedBox(height: Sp.s),
       Card(
         clipBehavior: Clip.antiAlias,
         child: Column(children: [
           for (final k in ['fajr', 'sunrise', ...prayerKeys.skip(1)]) _row(k, now),
         ]),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: Sp.s),
       Center(
         child: Text('${t('method')}: ${settings.isAr ? methods[settings['method']]!.ar : methods[settings['method']]!.en}',
             style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
       ),
-      const SizedBox(height: 14),
-      Row(children: [
-        Expanded(child: _quick(Icons.explore_outlined, t('qibla'), () => _push(const QiblaScreen()))),
-        const SizedBox(width: 10),
-        Expanded(child: _quick(Icons.fact_check_outlined, t('prayerLog'), () => _push(const PrayerLogScreen()))),
-      ]),
+      const SizedBox(height: Sp.l),
+      // ===== اختصارات =====
+      _shortcuts(),
     ]);
   }
 
-  void _push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
+  /// اليوم المعروض في القائمة (اليوم = 0، غدًا = 1، أمس = -1)
+  int dayOffset = 0;
 
-  Widget _quick(IconData i, String label, VoidCallback onTap) => Card(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Column(children: [Icon(i, color: context.cs.primary), const SizedBox(height: 4), Text(label)]),
-          ),
+  DateTime get _shownDate {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day).add(Duration(days: dayOffset));
+  }
+
+  DayTimes get _shownTimes => dayOffset == 0 ? st.today : computeTimes(_shownDate);
+
+  Widget _dayHeader(DateTime now) {
+    final cs = context.cs;
+    final d = _shownDate;
+    final h = hijriOf(d);
+    final label = dayOffset == 0
+        ? t('today')
+        : dayOffset == 1
+            ? (settings.isAr ? 'غدًا' : 'Tomorrow')
+            : dayOffset == -1
+                ? (settings.isAr ? 'أمس' : 'Yesterday')
+                : (settings.isAr ? '${_weekdayAr[d.weekday - 1]} ${n(d.day)}/${n(d.month)}' : '${d.day}/${d.month}');
+    return Row(children: [
+      IconButton.filledTonal(
+        visualDensity: VisualDensity.compact,
+        onPressed: () => setState(() => dayOffset--),
+        icon: Icon(settings.isAr ? Icons.chevron_right : Icons.chevron_left),
+      ),
+      Expanded(
+        child: Column(children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          Text(h.format(), style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+        ]),
+      ),
+      if (dayOffset != 0) TextButton(onPressed: () => setState(() => dayOffset = 0), child: Text(t('today'))),
+      IconButton.filledTonal(
+        visualDensity: VisualDensity.compact,
+        onPressed: () => setState(() => dayOffset++),
+        icon: Icon(settings.isAr ? Icons.chevron_left : Icons.chevron_right),
+      ),
+    ]);
+  }
+
+  Future<void> _push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
+
+  /// أيقونة مرسومة (من assets/icons) ولو مش موجودة نستخدم أيقونة احتياطية
+  Widget _art(String asset, IconData fallback, Color color, double size) => Image.asset(
+        'assets/icons/$asset.png',
+        width: size,
+        height: size,
+        errorBuilder: (_, _, _) => Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(size * 0.3)),
+          child: Icon(fallback, color: color, size: size * 0.58),
         ),
       );
 
+  static const _icons = <String, (IconData, Color)>{
+    'fajr': (Icons.wb_twilight, Color(0xFF26A69A)),
+    'sunrise': (Icons.wb_sunny_outlined, Color(0xFFFFA726)),
+    'dhuhr': (Icons.light_mode, Color(0xFFF9A825)),
+    'asr': (Icons.wb_sunny, Color(0xFFFB8C00)),
+    'maghrib': (Icons.wb_twilight, Color(0xFFE65100)),
+    'isha': (Icons.nights_stay, Color(0xFF5C6BC0)),
+  };
+
   Widget _row(String k, DateTime now) {
-    final time = st.today[k];
-    final isNow = k == st.current;
+    final day = _shownTimes;
+    final time = day[k];
+    final today = dayOffset == 0;
+    final isNow = today && k == st.current;
     final past = time.isBefore(now) && !isNow;
     final cs = context.cs;
     final isPrayer = k != 'sunrise';
     final on = isPrayer && (settings['adhanOn'] as Map)[k] == true;
-    final done = isPrayer && PrayerLog.isDone(now, k);
+    final canLog = isPrayer && dayOffset <= 0;
+    final done = canLog && PrayerLog.isDone(_shownDate, k);
+    final (icon, color) = _icons[k]!;
     return Container(
-      color: isNow ? cs.primary.withValues(alpha: 0.1) : null,
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 6, 4),
+      decoration: BoxDecoration(
+        color: isNow ? cs.primary.withValues(alpha: 0.1) : null,
+        border: isNow ? BorderDirectional(start: BorderSide(color: cs.primary, width: 3)) : null,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
       child: Row(children: [
-        if (isNow) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: Icon(Icons.circle, size: 9, color: cs.primary)),
-        Expanded(
-          child: Text(_name(k, time),
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: isPrayer ? 16 : 14,
-                  color: isNow ? cs.primary : (past || !isPrayer ? cs.onSurfaceVariant : null))),
-        ),
-        Text(Scheduler.fmt(time),
-            style: TextStyle(fontSize: 16, color: isNow ? cs.primary : (past ? cs.onSurfaceVariant : null), fontFeatures: const [FontFeature.tabularFigures()])),
-        if (isPrayer) ...[
-          IconButton(
-            tooltip: t('prayerLog'),
-            icon: Icon(done ? Icons.check_circle : Icons.radio_button_unchecked, color: done ? cs.primary : cs.outline, size: 22),
-            onPressed: () => setState(() => PrayerLog.toggle(now, k)),
-          ),
-          IconButton(
-            tooltip: t('adhan'),
-            icon: Icon(on ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
-                color: on ? cs.primary : cs.outline, size: 22),
-            onPressed: () {
+        _art('prayer_$k', icon, color, 38),
+        const SizedBox(width: Sp.m),
+        Text(_name(k, time),
+            style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: isPrayer ? 16 : 14.5,
+                color: isNow ? cs.primary : (past && today || !isPrayer ? cs.onSurfaceVariant : null))),
+        if (isPrayer)
+          InkResponse(
+            radius: 20,
+            onTap: () {
               settings.setIn('adhanOn', k, !on);
               Scheduler.rescheduleAll();
             },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, size: 18, color: on ? cs.primary : cs.outline),
+            ),
           ),
-        ] else
-          const SizedBox(width: 96),
+        const Spacer(),
+        Text(Scheduler.fmt(time),
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: isNow ? FontWeight.w700 : null,
+                color: isNow ? cs.primary : (past && today ? cs.onSurfaceVariant : null),
+                fontFeatures: const [FontFeature.tabularFigures()])),
+        if (canLog)
+          IconButton(
+            tooltip: t('prayerLog'),
+            icon: Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                color: done ? cs.primary : cs.outline, size: 24),
+            onPressed: () => setState(() => PrayerLog.toggle(_shownDate, k)),
+          )
+        else
+          const SizedBox(width: 48),
       ]),
+    );
+  }
+
+  Widget _shortcuts() {
+    final ar = settings.isAr;
+    final items = <(String, IconData, String, Color, VoidCallback)>[
+      ('sc_azkar', Icons.spa_rounded, t('tab.azkar'), const Color(0xFF2E9E62), () => widget.onOpenTab(2)),
+      ('sc_tasbih', Icons.touch_app_rounded, t('tasbih'), const Color(0xFF00897B),
+          () => _push(Scaffold(appBar: AppBar(title: Text(t('tasbih'))), body: const Tasbih()))),
+      ('sc_qibla', Icons.explore_rounded, t('qibla'), const Color(0xFF3949AB), () => _push(const QiblaScreen())),
+      ('sc_calendar', Icons.calendar_month_rounded, ar ? 'التقويم' : 'Calendar', const Color(0xFFEF6C00), () => _push(const CalendarScreen())),
+      ('sc_duas', Icons.volunteer_activism_rounded, ar ? 'الأدعية' : 'Duas', const Color(0xFF8E24AA), () => _push(const DuasScreen())),
+      ('sc_names', Icons.auto_awesome_rounded, ar ? 'الأسماء الحسنى' : '99 Names', const Color(0xFFC0A030), () => _push(const NamesScreen())),
+      ('sc_khatma', Icons.menu_book_rounded, t('khatma'), const Color(0xFF00838F), () => _push(const KhatmaScreen())),
+      ('sc_log', Icons.fact_check_rounded, ar ? 'سجل الصلاة' : 'Prayer log', const Color(0xFF546E7A),
+          () => _push(const PrayerLogScreen()).then((_) => setState(() {}))),
+    ];
+    return GridView.count(
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: Sp.m,
+      crossAxisSpacing: Sp.s,
+      childAspectRatio: 0.8,
+      children: [
+        for (final (asset, icon, label, color, onTap) in items)
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              _art(asset, icon, color, 58),
+              const SizedBox(height: 6),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 12.5, height: 1.25)),
+            ]),
+          ),
+      ],
     );
   }
 }
